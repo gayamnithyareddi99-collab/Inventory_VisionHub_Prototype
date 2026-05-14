@@ -1,0 +1,2401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>InventoryVisionHub · SpatialOps Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --black-deepest:#000000;
+  --black-dark:#0A0A0A;
+  --black-mid:#111111;
+  --black-rich:#141414;
+  --black-base:#181818;
+  --black-vivid:#202020;
+  --bg-page:#080808;
+  --bg-card:#111111;
+  --bg-card-alt:#141414;
+  --bg-input:#0D0D0D;
+  --bg-nav:rgba(6,6,6,0.97);
+  --bg-section:#0A0A0A;
+  --text-primary:#F5F0E8;
+  --text-secondary:#C4B99A;
+  --text-muted:#7A6E5A;
+  --text-faint:#3D3528;
+  --text-on-dark:#FFFFFF;
+  --text-on-dark-muted:rgba(255,255,255,0.65);
+  --yellow:#F5C842;
+  --yellow-hover:#D4A820;
+  --yellow-bright:#FFD966;
+  --yellow-dim:rgba(245,200,66,0.10);
+  --yellow-border:rgba(245,200,66,0.28);
+  --yellow-glow:0 0 18px rgba(245,200,66,0.25);
+  --success:#22C55E;
+  --success-bg:rgba(34,197,94,0.08);
+  --success-border:rgba(34,197,94,0.25);
+  --warning:#F59E0B;
+  --warning-bg:rgba(245,158,11,0.08);
+  --warning-border:rgba(245,158,11,0.25);
+  --danger:#EF4444;
+  --danger-bg:rgba(239,68,68,0.08);
+  --danger-border:rgba(239,68,68,0.25);
+  --info:#38BDF8;
+  --info-bg:rgba(56,189,248,0.08);
+  --info-border:rgba(56,189,248,0.25);
+  --border:rgba(245,200,66,0.08);
+  --border-bright:rgba(245,200,66,0.18);
+  --border-focus:var(--yellow);
+  --shadow-sm:0 1px 4px rgba(0,0,0,0.5),0 0 0 1px rgba(245,200,66,0.04);
+  --shadow:0 4px 16px rgba(0,0,0,0.6),0 1px 4px rgba(0,0,0,0.4);
+  --shadow-lg:0 12px 40px rgba(0,0,0,0.8),0 2px 8px rgba(0,0,0,0.5);
+  --shadow-yellow:0 4px 20px rgba(245,200,66,0.18);
+  --r:10px;
+  --r-lg:16px;
+  --r-xl:20px;
+  --sidebar-w:258px;
+  --font-head:'Syne',sans-serif;
+  --font-body:'DM Sans',sans-serif;
+  --font-mono:'DM Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{font-family:var(--font-body);background:var(--bg-page);color:var(--text-primary);overflow-x:hidden;line-height:1.65}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--black-dark)}
+::-webkit-scrollbar-thumb{background:rgba(245,200,66,0.3);border-radius:4px}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.2;color:var(--text-primary)}
+h1{font-size:clamp(2rem,3vw,3.2rem);font-weight:800}
+h2{font-size:clamp(1.5rem,2.2vw,2.2rem);font-weight:700}
+h3{font-size:clamp(1.05rem,1.6vw,1.4rem);font-weight:600}
+h4{font-size:1rem;font-weight:600}
+p{color:var(--text-secondary);line-height:1.75}
+a{text-decoration:none;color:inherit}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);
+  background:var(--bg-nav);display:flex;flex-direction:column;
+  z-index:500;border-right:1px solid var(--border);overflow-y:auto;
+}
+.sidebar::-webkit-scrollbar{width:3px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(245,200,66,0.15)}
+
+.sidebar-brand{padding:24px 20px 18px;border-bottom:1px solid var(--border);flex-shrink:0}
+.brand-logo{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.brand-icon-wrap{
+  width:40px;height:40px;border:1px solid rgba(245,166,35,0.5);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--yellow);font-weight:700;font-size:14px;
+  box-shadow:0 4px 14px rgba(245,166,35,0.2);flex-shrink:0;
+  background:rgba(245,200,66,0.06);
+}
+.brand-name{font-family:var(--font-head);font-size:1.15rem;font-weight:700;color:var(--text-primary);letter-spacing:.5px}
+.brand-name span{color:var(--yellow)}
+.brand-tagline{font-size:.73rem;color:var(--text-muted);line-height:1.5;margin-top:2px}
+
+.sidebar-badge{
+  display:flex;align-items:center;gap:8px;padding:8px 20px;
+  background:rgba(245,200,66,0.04);border-bottom:1px solid var(--border);
+  font-family:var(--font-mono);font-size:.55rem;color:var(--text-muted);letter-spacing:.08em;flex-shrink:0;
+}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--yellow);animation:pulse 2.5s ease-in-out infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 6px var(--yellow)}50%{opacity:.3;box-shadow:none}}
+
+.sidebar-nav{flex:1;padding:12px 10px}
+.nav-label{font-family:var(--font-mono);font-size:.5rem;letter-spacing:.18em;color:var(--text-faint);text-transform:uppercase;padding:14px 10px 6px}
+.nav-item{
+  display:flex;align-items:center;gap:11px;width:100%;padding:10px 13px;border-radius:var(--r);
+  background:none;border:none;color:var(--text-muted);
+  font-family:var(--font-body);font-size:.875rem;font-weight:500;cursor:pointer;text-align:left;
+  transition:all .2s;margin-bottom:3px;
+}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:.65;transition:opacity .2s}
+.nav-item:hover{background:var(--yellow-dim);color:var(--text-primary)}
+.nav-item:hover svg{opacity:1}
+.nav-item.active{background:rgba(245,200,66,0.12);color:var(--yellow);border:1px solid var(--yellow-border);box-shadow:var(--yellow-glow)}
+.nav-item.active svg{opacity:1}
+
+.sidebar-footer{padding:16px 14px;border-top:1px solid var(--border);flex-shrink:0}
+.sidebar-cta{
+  width:100%;padding:11px;border-radius:var(--r);
+  background:var(--yellow);color:#000;
+  font-family:var(--font-body);font-size:.85rem;font-weight:700;
+  cursor:pointer;transition:all .15s;text-align:center;border:none;
+}
+.sidebar-cta:hover{background:var(--yellow-hover)}
+.sidebar-cta-note{font-size:.68rem;color:var(--text-muted);text-align:center;margin-top:8px}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column}
+
+/* ── TOPBAR ── */
+.topbar{
+  position:sticky;top:0;z-index:400;background:rgba(8,8,8,0.95);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--border);
+  padding:0 36px;height:58px;display:flex;align-items:center;justify-content:space-between;
+}
+.topbar-title{font-family:var(--font-head);font-size:1rem;font-weight:700;color:var(--yellow);letter-spacing:.2px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.topbar-chip{
+  padding:4px 12px;border-radius:20px;
+  background:var(--success-bg);color:var(--success);border:1px solid var(--success-border);
+  font-family:var(--font-mono);font-size:.62rem;font-weight:600;letter-spacing:.06em;
+}
+.topbar-chip-warn{
+  padding:4px 12px;border-radius:20px;
+  background:var(--warning-bg);color:var(--warning);border:1px solid var(--warning-border);
+  font-family:var(--font-mono);font-size:.62rem;font-weight:600;letter-spacing:.06em;
+}
+.topbar-btn{
+  padding:7px 18px;border-radius:var(--r);background:var(--yellow);color:#000;
+  font-family:var(--font-body);font-size:.82rem;font-weight:700;border:none;cursor:pointer;
+  transition:background .15s;
+}
+.topbar-btn:hover{background:var(--yellow-hover)}
+
+/* ── PAGES ── */
+.page{display:none;flex:1;animation:fadeIn .3s ease}
+.page.active{display:flex;flex-direction:column}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── HERO ── */
+.hero{
+  background:linear-gradient(155deg,#050505 0%,#0D0D0D 50%,#111108 100%);
+  color:var(--text-primary);padding:72px 52px 64px;position:relative;overflow:hidden;
+  border-bottom:1px solid var(--border);
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 55% 60% at 85% 40%,rgba(245,200,66,0.07) 0%,transparent 70%);
+}
+.hero::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(245,200,66,0.2),transparent);
+}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:start;position:relative;z-index:1}
+.hero-trust-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.trust-chip{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,0.04);border:1px solid var(--border);
+  padding:5px 12px;border-radius:20px;
+  font-size:.72rem;color:var(--text-muted);font-weight:500;
+}
+.trust-chip.gold{border-color:var(--yellow-border);color:var(--yellow);background:var(--yellow-dim)}
+.trust-chip.green{border-color:var(--success-border);color:var(--success);background:var(--success-bg)}
+.hero h1{color:var(--text-primary);margin-bottom:18px;line-height:1.18}
+.hero h1 em{color:var(--yellow);font-style:normal}
+.hero-sub{color:var(--text-secondary);font-size:1rem;margin-bottom:28px;line-height:1.78}
+.hero-sub strong{color:var(--text-primary)}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.btn-primary{
+  padding:14px 30px;border-radius:var(--r);background:var(--yellow);color:#000;
+  font-family:var(--font-body);font-size:.95rem;font-weight:700;border:none;cursor:pointer;
+  transition:all .2s;box-shadow:0 4px 22px rgba(245,200,66,0.35),0 0 0 0 rgba(245,200,66,0.5);
+  position:relative;letter-spacing:.01em;
+}
+.btn-primary:hover{background:var(--yellow-hover);transform:translateY(-2px);box-shadow:0 8px 28px rgba(245,200,66,0.45),0 0 0 0 rgba(245,200,66,0.3)}
+.btn-primary.btn-pulse{animation:ctaPulse 2.8s ease-in-out infinite}
+@keyframes ctaPulse{
+  0%,100%{box-shadow:0 4px 22px rgba(245,200,66,0.35),0 0 0 0 rgba(245,200,66,0.45)}
+  50%{box-shadow:0 4px 22px rgba(245,200,66,0.35),0 0 0 10px rgba(245,200,66,0)}
+}
+.btn-outline{
+  padding:13px 26px;border-radius:var(--r);background:rgba(245,200,66,0.06);color:var(--text-primary);
+  font-family:var(--font-body);font-size:.93rem;font-weight:500;
+  border:1px solid var(--yellow-border);cursor:pointer;transition:all .2s;
+}
+.btn-outline:hover{background:var(--yellow-dim)}
+.btn-ghost{
+  padding:11px 22px;border-radius:var(--r);background:transparent;color:var(--text-muted);
+  font-family:var(--font-body);font-size:.85rem;font-weight:500;
+  border:1px solid var(--border);cursor:pointer;transition:all .2s;white-space:nowrap;
+}
+.btn-ghost:hover{color:var(--text-primary);border-color:var(--yellow-border)}
+.hero-disclaimer{font-size:.75rem;color:var(--text-muted);font-family:var(--font-mono);letter-spacing:.04em;line-height:1.8;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+
+/* Hero scenario */
+.hero-scenario{
+  background:rgba(245,200,66,0.03);border:1px solid var(--yellow-border);
+  border-radius:18px;padding:24px;backdrop-filter:blur(8px);
+}
+.scenario-label{font-family:var(--font-mono);font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px}
+.scenario-before{
+  background:var(--danger-bg);border:1px solid var(--danger-border);
+  border-radius:12px;padding:16px;margin-bottom:12px;
+}
+.scenario-after{
+  background:var(--success-bg);border:1px solid var(--success-border);
+  border-radius:12px;padding:16px;
+}
+.scenario-tag{
+  display:inline-block;font-size:.65rem;font-weight:700;
+  padding:3px 9px;border-radius:6px;margin-bottom:8px;font-family:var(--font-mono);
+  letter-spacing:.06em;text-transform:uppercase;
+}
+.tag-before{background:var(--danger-bg);color:var(--danger)}
+.tag-after{background:var(--success-bg);color:var(--success)}
+.scenario-text{font-size:.82rem;line-height:1.6;color:var(--text-secondary)}
+.scenario-text strong{color:var(--text-primary);display:block;margin-bottom:4px}
+
+/* ── SECTION ── */
+.section{padding:60px 52px;flex:1}
+.section-header{margin-bottom:48px}
+.section-eyebrow{
+  display:inline-block;padding:5px 13px;border-radius:20px;
+  background:var(--yellow-dim);color:var(--yellow);border:1px solid var(--yellow-border);
+  font-family:var(--font-mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;
+  font-weight:500;margin-bottom:12px;
+}
+.section-eyebrow-green{
+  display:inline-block;padding:5px 13px;border-radius:20px;
+  background:var(--success-bg);color:var(--success);border:1px solid var(--success-border);
+  font-family:var(--font-mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;
+  font-weight:500;margin-bottom:12px;
+}
+.section-header h2{color:var(--text-primary);margin-bottom:10px}
+.section-header p{color:var(--text-muted);max-width:580px;font-size:1rem}
+
+/* ── CARDS ── */
+.cards-grid{display:grid;gap:20px}
+.cards-3{grid-template-columns:repeat(3,1fr)}
+.cards-2{grid-template-columns:repeat(2,1fr)}
+.cards-4{grid-template-columns:repeat(4,1fr)}
+.card{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);
+  padding:26px;box-shadow:var(--shadow-sm);transition:box-shadow .2s,transform .2s,border-color .2s;
+}
+.card:hover{box-shadow:var(--shadow-yellow);transform:translateY(-2px);border-color:var(--yellow-border)}
+.card-icon{
+  width:44px;height:44px;border-radius:11px;
+  background:var(--yellow-dim);display:flex;align-items:center;justify-content:center;margin-bottom:14px;
+  border:1px solid var(--yellow-border);
+}
+.card-icon svg{width:22px;height:22px;color:var(--yellow)}
+.card h4{color:var(--text-primary);margin-bottom:7px;font-size:.97rem}
+.card p{font-size:.875rem;color:var(--text-muted);line-height:1.65}
+
+/* ── PAIN CARDS ── */
+.pain-card{
+  background:var(--bg-card);border:1.5px solid var(--danger-border);border-radius:var(--r);
+  padding:24px;position:relative;
+}
+.pain-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--danger),#F87171);border-radius:var(--r) var(--r) 0 0;
+}
+.pain-num{
+  font-family:var(--font-head);font-size:1.2rem;font-weight:800;
+  color:var(--danger);margin-bottom:8px;display:block;
+}
+.pain-card h4{color:var(--text-primary);margin-bottom:6px}
+.pain-card p{font-size:.86rem;color:var(--text-muted)}
+
+/* ── FEATURE ROWS ── */
+.feature-row{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center;margin-bottom:64px}
+.feature-row.reverse{direction:rtl}
+.feature-row.reverse>*{direction:ltr}
+.feature-text h3{color:var(--text-primary);margin-bottom:12px}
+.feature-text p{color:var(--text-secondary);margin-bottom:18px;line-height:1.8}
+.feature-list{list-style:none;display:flex;flex-direction:column;gap:9px}
+.feature-list li{display:flex;align-items:flex-start;gap:10px;font-size:.875rem;color:var(--text-secondary)}
+.feature-list li::before{content:'';width:18px;height:18px;border-radius:50%;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;background:var(--yellow-dim);border:1px solid var(--yellow-border);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23F5C842' stroke-width='2.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M5 13l4 4L19 7'/%3E%3C/svg%3E");background-size:12px;background-position:center;background-repeat:no-repeat;}
+.feature-visual{
+  background:var(--bg-card);border:1px solid var(--yellow-border);border-radius:var(--r-lg);
+  padding:28px;box-shadow:var(--shadow-yellow);
+}
+
+/* ── WORKFLOW ── */
+.workflow{display:flex;gap:0;margin-top:36px;position:relative}
+.workflow::before{content:'';position:absolute;top:24px;left:24px;right:24px;height:2px;background:linear-gradient(90deg,var(--yellow),rgba(245,200,66,0.2));z-index:0}
+.wstep{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;z-index:1}
+.wstep-num{
+  width:48px;height:48px;border-radius:50%;
+  background:var(--yellow);color:#000;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);font-size:1rem;font-weight:800;
+  margin-bottom:14px;border:4px solid var(--bg-page);box-shadow:var(--shadow-yellow);
+}
+.wstep h4{color:var(--text-primary);margin-bottom:5px;font-size:.88rem}
+.wstep p{font-size:.78rem;color:var(--text-muted);padding:0 6px}
+
+/* ── METRICS BAR ── */
+.metrics-bar{
+  background:var(--bg-card);border:1px solid var(--yellow-border);border-radius:var(--r-lg);padding:38px 44px;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:20px;
+}
+.metric{border-right:1px solid var(--border);padding-right:20px}
+.metric:last-child{border-right:none}
+.metric-val{font-family:var(--font-head);font-size:1.7rem;font-weight:800;color:var(--yellow);display:block;line-height:1}
+.metric-label{font-size:.78rem;color:var(--text-muted);margin-top:7px;display:block}
+.metric-delta{font-family:var(--font-mono);font-size:.68rem;color:var(--success);margin-top:5px;display:block}
+
+/* ── PRICING ── */
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.price-card{
+  background:var(--bg-card);border:2px solid var(--border);border-radius:var(--r-lg);
+  padding:30px 26px;position:relative;transition:all .2s;
+}
+.price-card:hover{box-shadow:var(--shadow-yellow);transform:translateY(-3px)}
+.price-card.featured{border-color:var(--yellow);box-shadow:0 0 0 4px var(--yellow-dim)}
+.price-badge{
+  position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+  background:var(--yellow);color:#000;font-family:var(--font-mono);
+  font-size:.58rem;letter-spacing:.1em;padding:4px 13px;border-radius:20px;white-space:nowrap;
+  font-weight:700;
+}
+.price-name{font-family:var(--font-head);font-size:1.05rem;font-weight:700;color:var(--text-primary);margin-bottom:5px}
+.price-desc{font-size:.82rem;color:var(--text-muted);margin-bottom:20px}
+.price-amount{display:flex;align-items:flex-end;gap:4px;margin-bottom:4px}
+.price-currency{font-size:1rem;font-weight:700;color:var(--yellow);padding-bottom:5px}
+.price-val{font-family:var(--font-head);font-size:2.2rem;font-weight:800;color:var(--text-primary);line-height:1}
+.price-period{font-size:.82rem;color:var(--text-muted);padding-bottom:7px}
+.price-features{list-style:none;margin:18px 0 26px;display:flex;flex-direction:column;gap:8px}
+.price-features li{display:flex;align-items:flex-start;gap:8px;font-size:.85rem;color:var(--text-secondary)}
+.price-features li::before{content:'✓';color:var(--yellow);font-weight:700;flex-shrink:0}
+.price-btn{
+  width:100%;padding:11px;border-radius:var(--r);font-family:var(--font-body);font-size:.9rem;font-weight:600;
+  cursor:pointer;border:none;transition:all .2s;
+}
+.price-btn.primary{background:var(--yellow);color:#000;box-shadow:var(--shadow-yellow)}
+.price-btn.primary:hover{background:var(--yellow-hover)}
+.price-btn.secondary{background:rgba(245,200,66,0.08);color:var(--text-primary);border:1px solid var(--border)}
+.price-btn.secondary:hover{background:var(--yellow-dim);border-color:var(--yellow-border)}
+
+/* ── TABLE ── */
+.comp-table{width:100%;border-collapse:collapse;font-size:.86rem}
+.comp-table th{background:var(--yellow);color:#000;padding:12px 16px;text-align:left;font-family:var(--font-body);font-weight:700}
+.comp-table th:first-child{border-radius:10px 0 0 0}
+.comp-table th:last-child{border-radius:0 10px 0 0}
+.comp-table td{padding:11px 16px;border-bottom:1px solid var(--border);color:var(--text-secondary)}
+.comp-table tr:last-child td{border-bottom:none}
+.comp-table tr:nth-child(even) td{background:rgba(245,200,66,0.02)}
+.check{color:var(--success);font-weight:700}
+.cross{color:var(--text-faint)}
+.partial{color:var(--warning)}
+
+/* ── CHART WRAP ── */
+.chart-wrap{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:26px;box-shadow:var(--shadow-sm)}
+.chart-title{font-family:var(--font-head);font-size:.97rem;font-weight:700;color:var(--text-primary);margin-bottom:4px}
+.chart-sub{font-size:.78rem;color:var(--text-muted);margin-bottom:18px}
+.chart-canvas-wrap{height:210px;position:relative}
+
+/* ── RISK TABLE ── */
+.risk-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border-bottom:1px solid var(--border);padding:14px 0}
+.risk-row:last-child{border-bottom:none}
+.risk-cat{font-weight:600;color:var(--text-primary);font-size:.88rem}
+.risk-impact{display:flex;align-items:center;gap:6px}
+.risk-pill{padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:600;font-family:var(--font-mono)}
+.risk-low{background:var(--success-bg);color:var(--success);border:1px solid var(--success-border)}
+.risk-med{background:var(--warning-bg);color:var(--warning);border:1px solid var(--warning-border)}
+.risk-high{background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-border)}
+
+/* ── TIMELINE ── */
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-item{display:grid;grid-template-columns:130px 1px 1fr;gap:0 24px;padding-bottom:28px}
+.tl-item:last-child{padding-bottom:0}
+.tl-date{text-align:right;padding-top:4px;font-family:var(--font-mono);font-size:.7rem;color:var(--text-muted);font-weight:500}
+.tl-line{background:var(--border);position:relative}
+.tl-dot{width:13px;height:13px;border-radius:50%;background:var(--yellow);border:3px solid var(--bg-page);position:absolute;top:2px;left:-6.5px;box-shadow:var(--yellow-glow)}
+.tl-content h4{color:var(--text-primary);margin-bottom:4px;font-size:.92rem}
+.tl-content p{font-size:.82rem;color:var(--text-muted)}
+
+/* ── TEAM ── */
+.team-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:26px;box-shadow:var(--shadow-sm)}
+.team-avatar{width:60px;height:60px;border-radius:15px;background:linear-gradient(135deg,#0A0A0A,#1a1a00);border:1px solid var(--yellow-border);display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-family:var(--font-head);font-size:1.3rem;font-weight:800;color:var(--yellow)}
+.team-name{font-family:var(--font-head);font-size:1.05rem;font-weight:700;color:var(--text-primary);margin-bottom:3px}
+.team-role{font-size:.78rem;color:var(--yellow);font-weight:600;margin-bottom:11px;font-family:var(--font-mono)}
+.team-bio{font-size:.83rem;color:var(--text-muted);line-height:1.65}
+.team-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.team-tag{padding:3px 10px;border-radius:20px;background:var(--yellow-dim);color:var(--yellow);border:1px solid var(--yellow-border);font-size:.68rem;font-weight:500}
+
+/* ── CONTACT ── */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:.82rem;font-weight:600;color:var(--text-primary);margin-bottom:6px}
+.form-control{
+  width:100%;padding:10px 14px;border-radius:var(--r);
+  border:1.5px solid var(--border);background:var(--bg-input);
+  font-family:var(--font-body);font-size:.88rem;color:var(--text-primary);
+  transition:border-color .2s;outline:none;
+}
+.form-control:focus{border-color:var(--yellow)}
+.form-control::placeholder{color:var(--text-muted)}
+textarea.form-control{resize:vertical;min-height:100px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-submit{
+  width:100%;padding:13px;border-radius:var(--r);background:var(--yellow);color:#000;
+  font-family:var(--font-body);font-size:.93rem;font-weight:700;border:none;cursor:pointer;
+  transition:background .15s;margin-top:6px;
+}
+.form-submit:hover{background:var(--yellow-hover)}
+.contact-info-card{background:var(--bg-card);border:1px solid var(--yellow-border);border-radius:var(--r-lg);padding:32px;color:var(--text-primary)}
+.contact-info-card h3{color:var(--yellow);margin-bottom:14px}
+.contact-info-card p{color:var(--text-muted);margin-bottom:26px;font-size:.92rem}
+.contact-item{display:flex;align-items:flex-start;gap:11px;margin-bottom:18px}
+.contact-item-icon{width:36px;height:36px;border-radius:9px;background:var(--yellow-dim);border:1px solid var(--yellow-border);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.contact-item-icon svg{width:17px;height:17px;color:var(--yellow)}
+.contact-item-text{font-size:.85rem;color:var(--text-muted);line-height:1.6}
+.contact-item-label{font-weight:600;color:var(--text-primary);font-size:.88rem;margin-bottom:2px}
+
+/* ── FOOTER ── */
+.footer-advanced{background:var(--black-dark);border-top:1px solid var(--border);flex-shrink:0}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:36px;padding:48px 52px 36px;}
+.footer-col h5{font-family:var(--font-head);font-size:.97rem;font-weight:700;color:var(--yellow);margin-bottom:14px}
+.footer-col-brand p{font-size:.83rem;color:var(--text-muted);line-height:1.75;max-width:260px;margin-top:9px}
+.footer-brand-logo{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.footer-brand-icon{width:36px;height:36px;border-radius:9px;border:1px solid var(--yellow-border);display:flex;align-items:center;justify-content:center;background:var(--yellow-dim);color:var(--yellow);font-family:var(--font-head);font-size:.75rem;font-weight:700}
+.footer-brand-title{font-family:var(--font-head);font-size:1.15rem;font-weight:700;color:var(--text-primary)}
+.footer-brand-title span{color:var(--yellow)}
+.footer-badges{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.footer-badge{padding:3px 9px;border-radius:6px;background:var(--yellow-dim);border:1px solid var(--yellow-border);font-family:var(--font-mono);font-size:.53rem;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase}
+.footer-col ul{list-style:none}
+.footer-col ul li{margin-bottom:8px}
+.footer-col ul li a,.footer-col ul li button{font-size:.83rem;color:var(--text-muted);cursor:pointer;background:none;border:none;padding:0;font-family:var(--font-body);transition:color .15s;text-align:left;}
+.footer-col ul li a:hover,.footer-col ul li button:hover{color:var(--yellow)}
+.footer-contact-item{display:flex;align-items:flex-start;gap:9px;margin-bottom:11px}
+.footer-contact-icon{width:30px;height:30px;border-radius:7px;background:var(--yellow-dim);border:1px solid var(--yellow-border);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.footer-contact-icon svg{width:14px;height:14px;color:var(--yellow)}
+.footer-contact-text{font-size:.78rem;color:var(--text-muted);line-height:1.55}
+.footer-contact-label{font-size:.76rem;font-weight:600;color:var(--text-secondary);margin-bottom:2px}
+.footer-divider{height:1px;background:var(--border);margin:0 52px}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;padding:18px 52px;flex-wrap:wrap;gap:10px;}
+.footer-bottom-left{font-family:var(--font-mono);font-size:.58rem;color:var(--text-muted);letter-spacing:.08em}
+.footer-bottom-links{display:flex;gap:18px}
+.footer-bottom-links a{font-size:.73rem;color:var(--text-muted);cursor:pointer;transition:color .15s}
+.footer-bottom-links a:hover{color:var(--yellow)}
+.footer-live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--yellow);margin-right:6px;animation:pulse 2.5s ease-in-out infinite}
+
+/* ── STATUS PILLS ── */
+.status-pills{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.pill{padding:4px 12px;border-radius:20px;font-size:.7rem;font-weight:600;font-family:var(--font-mono)}
+.pill-gold{background:var(--yellow-dim);color:var(--yellow);border:1px solid var(--yellow-border)}
+.pill-green{background:var(--success-bg);color:var(--success);border:1px solid var(--success-border)}
+.pill-warn{background:var(--warning-bg);color:var(--warning);border:1px solid var(--warning-border)}
+
+/* ── AI CHAT ── */
+.ai-chat-btn{
+  position:fixed;bottom:28px;right:28px;z-index:1000;
+  width:52px;height:52px;border-radius:50%;
+  background:var(--yellow);color:#000;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--shadow-yellow);transition:all .2s;
+}
+.ai-chat-btn:hover{background:var(--yellow-hover);transform:scale(1.05)}
+.ai-chat-btn svg{width:22px;height:22px}
+.ai-chat-panel{
+  position:fixed;bottom:92px;right:28px;z-index:999;width:340px;
+  background:var(--bg-card);border:1px solid var(--yellow-border);border-radius:var(--r-lg);
+  box-shadow:var(--shadow-yellow);display:none;flex-direction:column;overflow:hidden;
+}
+.ai-chat-panel.open{display:flex}
+.ai-chat-header{background:var(--black-dark);border-bottom:1px solid var(--border);padding:14px 18px;display:flex;align-items:center;gap:10px}
+.ai-chat-header h4{color:var(--text-primary);font-family:var(--font-head);font-size:.92rem;flex:1}
+.ai-chat-close{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1.1rem;line-height:1}
+.ai-chat-msgs{flex:1;padding:14px;max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:9px}
+.chat-msg{padding:9px 13px;border-radius:12px;font-size:.83rem;line-height:1.55;max-width:88%}
+.chat-msg.bot{background:var(--bg-card-alt);color:var(--text-secondary);align-self:flex-start;border:1px solid var(--border);border-radius:12px 12px 12px 4px}
+.chat-msg.user{background:var(--yellow);color:#000;align-self:flex-end;border-radius:12px 12px 4px 12px;font-weight:500}
+.ai-chat-quick{display:flex;gap:5px;flex-wrap:wrap;padding:9px 14px;border-top:1px solid var(--border)}
+.quick-btn{padding:4px 9px;border-radius:20px;background:var(--yellow-dim);color:var(--yellow);border:1px solid var(--yellow-border);font-size:.7rem;cursor:pointer;transition:background .15s;white-space:nowrap}
+.quick-btn:hover{background:rgba(245,200,66,0.2)}
+.ai-chat-input{display:flex;gap:7px;padding:11px 14px;border-top:1px solid var(--border)}
+.ai-chat-input input{flex:1;padding:8px 11px;border-radius:8px;border:1.5px solid var(--border);font-family:var(--font-body);font-size:.83rem;outline:none;background:var(--bg-input);color:var(--text-primary)}
+.ai-chat-input input:focus{border-color:var(--yellow)}
+.ai-chat-send{padding:8px 13px;border-radius:8px;background:var(--yellow);color:#000;border:none;cursor:pointer;font-size:.78rem;font-weight:700}
+
+/* ── TOAST ── */
+#toastStack{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.toast{background:var(--bg-card);color:var(--yellow);border:1px solid var(--yellow-border);padding:9px 20px;border-radius:10px;font-size:.83rem;font-family:var(--font-body);box-shadow:var(--shadow-yellow);animation:toastIn .3s ease;white-space:nowrap}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── DEMO WIDGET ── */
+.demo-widget{background:var(--bg-card);border:1px solid var(--yellow-border);border-radius:var(--r-lg);padding:28px;box-shadow:var(--shadow-yellow)}
+.demo-widget h3{color:var(--text-primary);margin-bottom:5px}
+.demo-widget .sub{font-size:.86rem;color:var(--text-muted);margin-bottom:22px}
+.demo-select{width:100%;padding:9px 13px;border-radius:var(--r);border:1.5px solid var(--border);font-family:var(--font-body);font-size:.88rem;color:var(--text-primary);margin-bottom:12px;outline:none;background:var(--bg-input);}
+.demo-select:focus{border-color:var(--yellow)}
+.demo-output{background:var(--black-dark);border:1px solid var(--yellow-border);border-radius:12px;padding:20px;margin-top:14px;display:none}
+.demo-score{font-family:var(--font-head);font-size:1.8rem;font-weight:800;color:var(--yellow)}
+.demo-bars{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+.demo-bar-row{display:flex;align-items:center;gap:9px;font-size:.78rem}
+.demo-bar-label{width:120px;color:var(--text-muted);flex-shrink:0}
+.demo-bar-track{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.demo-bar-fill{height:100%;background:linear-gradient(90deg,var(--yellow),var(--yellow-hover));border-radius:4px;width:0%;transition:width .6s ease}
+.demo-bar-val{width:34px;text-align:right;color:var(--yellow);font-weight:600}
+.demo-run-btn{width:100%;padding:12px;border-radius:var(--r);background:var(--yellow);color:#000;border:none;cursor:pointer;font-family:var(--font-body);font-size:.9rem;font-weight:700;transition:background .2s}
+.demo-run-btn:hover{background:var(--yellow-hover)}
+
+/* ── BEFORE/AFTER ── */
+.before-after{display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow);margin-bottom:40px}
+.ba-before{background:var(--danger-bg);border:1.5px solid var(--danger-border);padding:28px}
+.ba-after{background:var(--success-bg);border:1.5px solid var(--success-border);border-left:none;padding:28px}
+.ba-label{font-family:var(--font-mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.ba-before .ba-label{color:var(--danger)}
+.ba-after .ba-label{color:var(--success)}
+.ba-step{padding:10px 13px;border-radius:9px;font-size:.84rem;margin-bottom:8px;display:flex;align-items:flex-start;gap:9px}
+.ba-before .ba-step{background:rgba(239,68,68,0.06);color:var(--danger)}
+.ba-after .ba-step{background:rgba(34,197,94,0.07);color:var(--success)}
+.ba-step-icon{flex-shrink:0;font-size:.9rem;margin-top:1px}
+
+/* ── FAQ ── */
+.faq-item{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.faq-question{
+  width:100%;text-align:left;padding:18px 22px;background:none;border:none;
+  font-family:var(--font-body);font-size:.95rem;font-weight:600;color:var(--text-primary);
+  cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+  transition:background .15s;
+}
+.faq-question:hover{background:var(--yellow-dim)}
+.faq-question .faq-icon{width:22px;height:22px;border-radius:50%;background:var(--yellow-dim);border:1px solid var(--yellow-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .25s;color:var(--yellow);font-size:.8rem}
+.faq-question.open .faq-icon{transform:rotate(45deg)}
+.faq-answer{display:none;padding:0 22px 18px;font-size:.88rem;color:var(--text-muted);line-height:1.75}
+.faq-answer.open{display:block}
+
+/* ── CALLOUT ── */
+.callout-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:36px}
+.callout{background:var(--bg-card);border:1px solid var(--yellow-border);border-radius:var(--r);padding:26px;text-align:center;box-shadow:var(--shadow-sm)}
+.callout-val{font-family:var(--font-head);font-size:1.7rem;font-weight:800;color:var(--yellow);display:block}
+.callout-desc{font-size:.83rem;color:var(--text-muted);margin-top:5px}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:var(--border);margin:36px 0}
+.page-footer-block{flex-shrink:0}
+
+/* ── EVIDENCE FLOW ── */
+.evidence-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.ev-step{background:var(--yellow-dim);border:1.5px solid var(--yellow-border);border-radius:11px;padding:14px 10px;text-align:center;position:relative}
+.ev-step::after{content:'→';position:absolute;right:-10px;top:50%;transform:translateY(-50%);color:var(--yellow);font-size:.9rem;font-weight:700}
+.ev-step:last-child::after{display:none}
+.ev-step-icon{font-size:1.4rem;margin-bottom:5px}
+.ev-step-label{font-size:.7rem;font-weight:600;color:var(--text-primary);font-family:var(--font-mono)}
+
+/* ── FINANCIAL TABLE ── */
+.fin-table{width:100%;border-collapse:collapse;font-size:.86rem}
+.fin-table th{background:var(--yellow);color:#000;padding:11px 16px;text-align:left;font-family:var(--font-body);font-weight:700;font-size:.83rem}
+.fin-table td{padding:11px 16px;border-bottom:1px solid var(--border);color:var(--text-secondary)}
+.fin-table tr:last-child td{border-bottom:none;font-weight:700;background:var(--yellow-dim);color:var(--yellow)}
+.fin-table tr:nth-child(even) td{background:rgba(245,200,66,0.02)}
+.fin-pos{color:var(--success);font-weight:600}
+.fin-neg{color:var(--danger);font-weight:600}
+.fin-table th:first-child{border-radius:10px 0 0 0}
+.fin-table th:last-child{border-radius:0 10px 0 0}
+.table-wrap{overflow-x:auto;border-radius:var(--r);box-shadow:var(--shadow-sm)}
+.highlight-box{background:linear-gradient(135deg,#0f0f00,#1a1a00);border:1px solid var(--yellow-border);border-radius:var(--r-lg);padding:36px;margin-bottom:36px}
+.highlight-box h3{color:var(--yellow);margin-bottom:9px}
+.highlight-box p{color:var(--text-muted)}
+
+/* ── MOBILE ── */
+.mob-topbar{display:none;position:sticky;top:0;z-index:600;background:var(--bg-nav);height:54px;padding:0 16px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.mob-brand{display:flex;align-items:center;gap:8px}
+.mob-brand-icon{width:32px;height:32px;border-radius:8px;border:1px solid var(--yellow-border);background:var(--yellow-dim);display:flex;align-items:center;justify-content:center;color:var(--yellow);font-family:var(--font-head);font-size:.65rem;font-weight:700}
+.mob-brand-name{font-family:var(--font-head);font-size:1rem;font-weight:700;color:var(--text-primary)}
+.mob-brand-name span{color:var(--yellow)}
+.hamburger{background:none;border:none;cursor:pointer;padding:5px;display:flex;flex-direction:column;gap:5px}
+.hamburger span{display:block;width:21px;height:2px;background:var(--yellow);border-radius:2px;transition:all .25s}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mob-drawer{position:fixed;top:54px;left:0;right:0;bottom:0;background:var(--bg-nav);z-index:550;overflow-y:auto;display:none;flex-direction:column;padding:10px;}
+.mob-drawer.open{display:flex}
+.mob-nav-item{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:var(--r);background:none;border:none;color:var(--text-muted);font-family:var(--font-body);font-size:.9rem;font-weight:500;cursor:pointer;text-align:left;margin-bottom:2px;transition:all .15s;}
+.mob-nav-item svg{width:17px;height:17px;flex-shrink:0;opacity:.6}
+.mob-nav-item:hover,.mob-nav-item.active{background:var(--yellow-dim);color:var(--yellow);border:1px solid var(--yellow-border)}
+.mob-nav-item.active svg,.mob-nav-item:hover svg{opacity:1}
+.mob-nav-label{font-family:var(--font-mono);font-size:.5rem;letter-spacing:.18em;color:var(--text-faint);text-transform:uppercase;padding:11px 14px 4px}
+.mob-cta{margin:12px 0 0;width:100%;padding:12px;border-radius:var(--r);background:var(--yellow);border:none;color:#000;font-family:var(--font-body);font-size:.92rem;font-weight:700;cursor:pointer}
+
+/* ── DASHBOARD PREVIEW ── */
+.iv-dash-header{background:var(--black-dark);border-bottom:1px solid var(--border);padding:14px 22px;display:flex;align-items:center;gap:10px}
+.iv-dashboard-summary{padding:20px 22px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px}
+.iv-dashboard-columns{display:grid;grid-template-columns:1fr 1fr;gap:0}
+
+/* ── DESKTOP FRIENDLY (≥1100px) ── */
+@media(min-width:1100px){
+  /* Constrain main content width so it never stretches too wide */
+  .section{padding:60px 52px;max-width:1400px;margin-left:auto;margin-right:auto;width:100%}
+  .hero{padding:72px 52px 64px}
+
+  /* Feature rows: cap width so text+visual never stretch uncomfortably */
+  .feature-row{gap:60px;margin-bottom:72px}
+  .feature-text p{max-width:480px}
+
+  /* Before/after: equal columns, locked height feel */
+  .before-after{grid-template-columns:1fr 1fr}
+  .ba-before,.ba-after{padding:32px 36px}
+
+  /* Timeline: give date column more room on large screens */
+  .tl-item{grid-template-columns:150px 1px 1fr;gap:0 28px}
+  .tl-date{font-size:.76rem}
+
+  /* Cards: 3-col and 4-col grids use proper gap on large screens */
+  .cards-3{grid-template-columns:repeat(3,1fr);gap:22px}
+  .cards-4{grid-template-columns:repeat(4,1fr);gap:18px}
+  .cards-2{grid-template-columns:repeat(2,1fr);gap:24px}
+
+  /* Metrics bar: 4 across, good spacing */
+  .metrics-bar{grid-template-columns:repeat(4,1fr);padding:38px 44px;gap:24px}
+  .metric{padding-right:24px}
+
+  /* Pricing: 3-col always on desktop */
+  .pricing-grid{grid-template-columns:repeat(3,1fr);gap:22px}
+
+  /* Callout grid: 3 across */
+  .callout-grid{grid-template-columns:repeat(3,1fr);gap:18px}
+
+  /* Contact: side-by-side form + info */
+  .contact-grid{grid-template-columns:1.1fr 0.9fr;gap:44px}
+  .form-row{grid-template-columns:1fr 1fr;gap:14px}
+
+  /* Evidence flow: 4 across */
+  .evidence-flow{grid-template-columns:repeat(4,1fr);gap:12px}
+
+  /* Risk matrix rows: 3-col grid */
+  .risk-row{grid-template-columns:1.2fr 0.8fr 2fr;gap:16px;padding:16px 0}
+
+  /* Dashboard: 4-col summary, 2-col columns */
+  .iv-dashboard-summary{grid-template-columns:repeat(4,1fr);gap:20px;padding:24px 28px}
+  .iv-dashboard-columns{grid-template-columns:1fr 1fr}
+
+  /* Hero two-column grid */
+  .hero-grid{grid-template-columns:1.1fr 0.9fr;gap:60px}
+
+  /* Demo grid: 2 columns */
+  .demo-grid{grid-template-columns:1fr 1fr;gap:30px}
+
+  /* Value strip */
+  .value-strip-inner{grid-template-columns:repeat(3,1fr)!important}
+
+  /* Charts */
+  .chart-canvas-wrap{height:220px}
+  .fin-charts{grid-template-columns:repeat(2,1fr)}
+
+  /* Footer */
+  .footer-top{grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;padding:52px 52px 38px}
+  .footer-divider{margin:0 52px}
+  .footer-bottom{padding:20px 52px}
+
+  /* Highlight box */
+  .highlight-box{padding:40px 44px}
+
+  /* Table wrap: no horizontal scroll needed on desktop */
+  .table-wrap{overflow-x:visible}
+}
+
+/* ── EXTRA WIDE (≥1400px) ── */
+@media(min-width:1400px){
+  :root{--sidebar-w:272px}
+  .section{padding:68px 64px;max-width:1520px}
+  .hero{padding:80px 64px 72px}
+  .hero-grid{gap:72px}
+  .cards-3{gap:26px}
+  .pricing-grid{gap:26px}
+  .metrics-bar{padding:42px 52px}
+  .feature-row{gap:72px;margin-bottom:80px}
+  .footer-top{padding:56px 64px 40px;gap:48px}
+  .footer-divider{margin:0 64px}
+  .footer-bottom{padding:22px 64px}
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1100px){
+  .cards-4{grid-template-columns:repeat(2,1fr)}
+  .pricing-grid{grid-template-columns:1fr 1fr}
+  .footer-top{grid-template-columns:1fr 1fr}
+}
+@media(max-width:880px){
+  .sidebar{display:none}
+  .mob-topbar{display:flex}
+  .main{margin-left:0;padding-top:0}
+  .topbar{display:none}
+  .section{padding:26px 16px}
+  .hero{padding:32px 16px 40px}
+  .hero-grid,.feature-row,.cards-3,.cards-2,.contact-grid,.metrics-bar,.callout-grid,.value-strip{grid-template-columns:1fr}
+  .pricing-grid{grid-template-columns:1fr}
+  .evidence-flow{grid-template-columns:repeat(2,1fr)}
+  .workflow{flex-direction:column;gap:18px}
+  .workflow::before{display:none}
+  .hero-btns{flex-direction:column}
+  .hero-btns .btn-primary,.hero-btns .btn-outline{width:100%;text-align:center}
+  .section-header h2{font-size:1.4rem}
+  h1{font-size:1.85rem}
+  .metrics-bar{grid-template-columns:1fr 1fr;gap:14px;padding:24px 18px}
+  .metric{border-right:none;border-bottom:1px solid var(--border);padding-bottom:14px;padding-right:0}
+  .metric:nth-child(odd){border-right:1px solid var(--border);padding-right:14px}
+  .metric:nth-last-child(-n+2){border-bottom:none}
+  .ai-chat-panel{width:calc(100vw - 20px);right:10px;bottom:78px}
+  .ai-chat-btn{bottom:14px;right:14px}
+  .footer-top{grid-template-columns:1fr 1fr;gap:24px;padding:32px 18px 24px}
+  .footer-divider{margin:0 18px}
+  .footer-bottom{padding:14px 18px;flex-direction:column;align-items:flex-start;gap:7px}
+  .footer-col-brand{grid-column:span 2}
+  .before-after{grid-template-columns:1fr}
+  .ba-after{border-left:1.5px solid var(--success-border);border-top:none}
+  .iv-dashboard-summary{grid-template-columns:1fr 1fr}
+  .iv-dashboard-columns{grid-template-columns:1fr}
+  .value-strip-inner{grid-template-columns:1fr!important}
+  .value-strip-inner>div{border-right:none!important;border-bottom:1px solid var(--border)}
+  .value-strip-inner>div:last-child{border-bottom:none}
+  /* ── DEMO section mobile ── */
+  .demo-grid{grid-template-columns:1fr!important}
+  .demo-widget{padding:20px}
+  .demo-bar-label{width:100px}
+  /* ── FINANCIALS section mobile ── */
+  .fin-metrics{grid-template-columns:1fr 1fr!important;gap:12px!important;padding:20px 16px!important}
+  .fin-metric{border-right:none!important;border-bottom:1px solid var(--border)!important;padding-bottom:12px!important;padding-right:0!important}
+  .fin-metric:nth-child(odd){border-right:1px solid var(--border)!important;padding-right:12px!important}
+  .fin-metric:nth-last-child(-n+2){border-bottom:none!important}
+  .fin-charts{grid-template-columns:1fr!important}
+  .chart-canvas-wrap{height:180px}
+  .highlight-box{padding:22px 18px}
+  .fin-table td,.fin-table th{padding:9px 10px;font-size:.79rem}
+}
+@media(max-width:520px){
+  .footer-top{grid-template-columns:1fr}
+  .footer-col-brand{grid-column:span 1}
+  .section{padding:20px 13px}
+  .hero{padding:24px 13px 32px}
+  .card{padding:18px}
+  .evidence-flow{grid-template-columns:1fr 1fr}
+  .table-wrap{font-size:.73rem}
+  .comp-table th,.comp-table td{padding:8px 9px}
+  /* demo + financials 520px */
+  .fin-metrics{grid-template-columns:1fr!important}
+  .fin-metric{border-right:none!important;padding-right:0!important}
+  .fin-metric:nth-child(odd){border-right:none!important;padding-right:0!important}
+  .fin-metric:nth-last-child(-n+2){border-bottom:1px solid var(--border)!important}
+  .fin-metric:last-child{border-bottom:none!important}
+  .demo-bar-label{width:88px;font-size:.72rem}
+  .metric-val{font-size:1.4rem}
+}
+</style>
+</head>
+<body>
+
+<!-- MOBILE TOPBAR -->
+<div class="mob-topbar" id="mobTopbar">
+  <div class="mob-brand">
+    <div class="mob-brand-icon">IV</div>
+    <div class="mob-brand-name">Inventory<span>VisionHub</span></div>
+  </div>
+  <button class="hamburger" id="hamburgerBtn" onclick="toggleMobDrawer()">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+
+<!-- MOBILE DRAWER -->
+<div class="mob-drawer" id="mobDrawer">
+  <div class="mob-nav-label">Get Started</div>
+  <button class="mob-nav-item active" id="mobnav-home" onclick="showPage('home',null);closeMobDrawer()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Overview
+  </button>
+  <button class="mob-nav-item" id="mobnav-problem" onclick="showPage('problem',null);closeMobDrawer()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>The Problem
+  </button>
+  <button class="mob-nav-item" id="mobnav-solution" onclick="showPage('solution',null);closeMobDrawer()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>How It Works
+  </button>
+  <button class="mob-nav-item" id="mobnav-example" onclick="showPage('example',null);closeMobDrawer()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Platform Preview
+  </button>
+  <button class="mob-nav-item" id="mobnav-demo" onclick="showPage('demo',null);closeMobDrawer()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>Try the Demo
+  </button>
+  <button class="mob-nav-item" id="mobnav-faq" onclick="showPage('faq',null);closeMobDrawer()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>FAQ
+  </button>
+  <button class="mob-nav-item" id="mobnav-contact" onclick="showPage('contact',null);closeMobDrawer()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Share Feedback
+  </button>
+  <div class="mob-nav-label">Platform Details</div>
+  <button class="mob-nav-item" id="mobnav-market" onclick="showPage('market',null);closeMobDrawer()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Market Context
+  </button>
+  <button class="mob-nav-item" id="mobnav-competition" onclick="showPage('competition',null);closeMobDrawer()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>How We Compare
+  </button>
+  <button class="mob-nav-item" id="mobnav-product" onclick="showPage('product',null);closeMobDrawer()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Growth Roadmap
+  </button>
+  <button class="mob-nav-item" id="mobnav-financials" onclick="showPage('financials',null);closeMobDrawer()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Financial Plan
+  </button>
+  <button class="mob-nav-item" id="mobnav-team" onclick="showPage('team',null);closeMobDrawer()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>About the Founder
+  </button>
+  <button class="mob-nav-item" id="mobnav-risk" onclick="showPage('risk',null);closeMobDrawer()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Risk Approach
+  </button>
+  <button class="mob-cta" onclick="showPage('demo',null);closeMobDrawer()">Try the Platform Demo</button>
+</div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-logo">
+      <div class="brand-icon-wrap">IV</div>
+      <div class="brand-name">Inventory<span>VisionHub</span></div>
+    </div>
+    <div class="brand-tagline">SpatialOps Intelligence Platform</div>
+  </div>
+  <div class="sidebar-badge">
+    <span class="live-dot"></span>
+    PROTOTYPE · UK LOGISTICS · 2026
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Get Started</div>
+    <button class="nav-item active" onclick="showPage('home',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Overview
+    </button>
+    <button class="nav-item" onclick="showPage('problem',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>The Problem
+    </button>
+    <button class="nav-item" onclick="showPage('solution',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>How It Works
+    </button>
+    <button class="nav-item" onclick="showPage('example',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Platform Preview
+    </button>
+    <button class="nav-item" onclick="showPage('demo',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>Try the Demo
+    </button>
+    <button class="nav-item" onclick="showPage('faq',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>FAQ
+    </button>
+    <button class="nav-item" onclick="showPage('contact',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Share Feedback
+    </button>
+    <div class="nav-label">Platform Details</div>
+    <button class="nav-item" onclick="showPage('market',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Market Context
+    </button>
+    <button class="nav-item" onclick="showPage('competition',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>How We Compare
+    </button>
+    <button class="nav-item" onclick="showPage('product',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Growth Roadmap
+    </button>
+    <button class="nav-item" onclick="showPage('financials',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Financial Plan
+    </button>
+    <button class="nav-item" onclick="showPage('team',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>About the Founder
+    </button>
+    <button class="nav-item" onclick="showPage('risk',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Risk Approach
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="sidebar-cta" onclick="showPage('demo',document.querySelector('.nav-item'))">Try Platform Demo →</button>
+    <div class="sidebar-cta-note">Prototype Stage · UK Warehousing & 3PL</div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-title" id="topbarTitle">Overview</div>
+    <div class="topbar-right">
+      <div class="topbar-chip-warn">Prototype Stage</div>
+      <div class="topbar-chip">UK Logistics Focus</div>
+      <button class="topbar-btn" onclick="showPage('contact',null)">Share Feedback</button>
+    </div>
+  </div>
+
+  <!-- ════════════════ PAGE: HOME ════════════════ -->
+  <div class="page active" id="page-home">
+    <div class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-trust-row">
+            <div class="trust-chip gold">
+              <svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#F5C842"/></svg>
+              AI-Powered SpatialOps
+            </div>
+            <div class="trust-chip green">⚡ UK 3PL Focused</div>
+            <div class="trust-chip">🏭 Midlands Golden Triangle</div>
+          </div>
+          <h1>Your warehouse cameras are already <em>seeing everything</em>  you're just not listening yet</h1>
+          <p class="hero-sub">
+            InventoryVisionHub connects to your existing forklifts, CCTV, and mobile cameras and turns the footage into <strong>live inventory intelligence</strong>. It spots stock discrepancies before they become shipping errors, audits space passively without halting operations, and preserves your best staff's knowledge so nothing walks out the door when they do.
+          </p>
+          <div style="display:flex;gap:0;margin-bottom:28px;background:rgba(245,200,66,0.04);border:1px solid var(--yellow-border);border-radius:12px;overflow:hidden">
+            <div style="flex:1;padding:14px 12px;border-right:1px solid var(--border);text-align:center">
+              <div style="font-size:1.1rem;margin-bottom:4px">📷</div>
+              <div style="font-size:.8rem;font-weight:700;color:var(--text-primary);margin-bottom:2px">Plug In</div>
+              <div style="font-size:.68rem;color:var(--text-muted);line-height:1.4">Your existing cameras</div>
+            </div>
+            <div style="flex:1;padding:14px 12px;border-right:1px solid var(--border);text-align:center">
+              <div style="font-size:1.1rem;margin-bottom:4px">🗺️</div>
+              <div style="font-size:.8rem;font-weight:700;color:var(--text-primary);margin-bottom:2px">Map</div>
+              <div style="font-size:.68rem;color:var(--text-muted);line-height:1.4">Every bay &amp; aisle</div>
+            </div>
+            <div style="flex:1;padding:14px 12px;border-right:1px solid var(--border);text-align:center">
+              <div style="font-size:1.1rem;margin-bottom:4px">🔍</div>
+              <div style="font-size:.8rem;font-weight:700;color:var(--text-primary);margin-bottom:2px">Detect</div>
+              <div style="font-size:.68rem;color:var(--text-muted);line-height:1.4">Discrepancies instantly</div>
+            </div>
+            <div style="flex:1;padding:14px 12px;text-align:center">
+              <div style="font-size:1.1rem;margin-bottom:4px">✅</div>
+              <div style="font-size:.8rem;font-weight:700;color:var(--text-primary);margin-bottom:2px">Audit</div>
+              <div style="font-size:.68rem;color:var(--text-muted);line-height:1.4">Continuously, passively</div>
+            </div>
+          </div>
+          <div class="hero-btns">
+            <button class="btn-primary btn-pulse" style="padding:16px 36px;font-size:1.05rem" onclick="showPage('demo',null)">Try the Free Demo →</button>
+            <button class="btn-outline" style="padding:16px 28px;font-size:.95rem" onclick="showPage('example',null)">See Platform Preview</button>
+          </div>
+          <p class="hero-disclaimer">✓ Free during prototype &nbsp;·&nbsp; ✓ No hardware needed &nbsp;·&nbsp; ✓ Built for UK mid-market 3PLs</p>
+        </div>
+        <div class="hero-scenario">
+          <div class="scenario-label">The Visibility Gap  does this sound familiar?</div>
+          <div class="scenario-before">
+            <div class="scenario-tag tag-before">Without InventoryVisionHub</div>
+            <p class="scenario-text">
+              <strong>Stock records say 340 totes in Bay 7. Reality: 290.</strong>
+              Your cycle count team spent 4 hours yesterday manually walking every aisle. Senior ICQA supervisor just resigned  and her audit logic left with her. Shipping errors this month: 23 and rising.
+            </p>
+          </div>
+          <div style="text-align:center;padding:8px 0;font-size:.78rem;color:var(--text-muted);font-family:var(--font-mono)">↓ SpatialOps changes this</div>
+          <div class="scenario-after">
+            <div class="scenario-tag tag-after">With InventoryVisionHub</div>
+            <p class="scenario-text">
+              <strong>Forklift cameras passively audit every movement.</strong>
+              Discrepancy Delta Diagnostics flag Bay 7 drift in real-time. Your new agency staff operate at specialist level on day 2  guided by the Spatial DNA your team built before turnover.
+            </p>
+          </div>
+          <div style="margin-top:14px;text-align:center">
+            <button class="btn-ghost" onclick="showPage('example',null)">See the full platform walkthrough</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:var(--bg-card);border:1px solid var(--yellow-border);border-radius:var(--r-lg);overflow:hidden;margin-bottom:52px;box-shadow:var(--shadow-sm)" class="value-strip-inner">
+        <div style="padding:22px 24px;border-right:1px solid var(--border);display:flex;align-items:flex-start;gap:14px">
+          <div style="font-size:1.6rem;flex-shrink:0;margin-top:2px">👁️</div>
+          <div>
+            <div style="font-size:.92rem;font-weight:700;color:var(--text-primary);margin-bottom:4px">Sees what your WMS can't</div>
+            <div style="font-size:.8rem;color:var(--text-muted);line-height:1.55">WMS tracks records. InventoryVisionHub tracks physical reality  continuously, from the cameras you already have.</div>
+          </div>
+        </div>
+        <div style="padding:22px 24px;border-right:1px solid var(--border);display:flex;align-items:flex-start;gap:14px">
+          <div style="font-size:1.6rem;flex-shrink:0;margin-top:2px">⚡</div>
+          <div>
+            <div style="font-size:.92rem;font-weight:700;color:var(--text-primary);margin-bottom:4px">Catches errors before they ship</div>
+            <div style="font-size:.8rem;color:var(--text-muted);line-height:1.55">Discrepancy Delta Diagnostics flag stock drift in real-time so your team fixes problems before a customer ever notices.</div>
+          </div>
+        </div>
+        <div style="padding:22px 24px;display:flex;align-items:flex-start;gap:14px">
+          <div style="font-size:1.6rem;flex-shrink:0;margin-top:2px">🧠</div>
+          <div>
+            <div style="font-size:.92rem;font-weight:700;color:var(--text-primary);margin-bottom:4px">Keeps expertise when staff leave</div>
+            <div style="font-size:.8rem;color:var(--text-muted);line-height:1.55">Spatial DNA captures your best auditors' knowledge permanently  new hires reach proficiency in days, not months.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-eyebrow">The daily reality for UK 3PLs</div>
+        <h2>The Visibility Gap is costing warehouses billions</h2>
+        <p>Manual cycle counts, reactive scanning, and staff turnover are creating a "digital-physical blindness" that results in £3.2B in lost annual revenue across UK logistics.</p>
+      </div>
+      <div class="cards-grid cards-3" style="margin-bottom:44px">
+        <div class="pain-card">
+          <span class="pain-num">£3.2B</span>
+          <h4>"Our WMS says one thing, the floor says another"</h4>
+          <p>Annual revenue lost to inventory inaccuracy and the Visibility Gap across UK logistics. 1 in 10 items is effectively invisible to Warehouse Management Systems.</p>
+        </div>
+        <div class="pain-card">
+          <span class="pain-num">40%</span>
+          <h4>"Misplaced stock during picking is our biggest problem"</h4>
+          <p>40% of inventory drift comes from misplaced stock during picking. Manual scanning requires line-of-sight human intervention for every single unit  impossible at scale.</p>
+        </div>
+        <div class="pain-card">
+          <span class="pain-num">£50K</span>
+          <h4>"We're wasting £50K a year just on manual counting"</h4>
+          <p>Medium-sized facilities spend £30,000–£50,000 per year in direct payroll on manual cycle counts  yet those audits are outdated the moment they are completed.</p>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-eyebrow-green">How InventoryVisionHub helps</div>
+        <h2>From sporadic counting to continuous truth-checking</h2>
+        <p>InventoryVisionHub converts fragmented visual data into actionable inventory logic  bridging the physical-digital divide without halting operations or expensive manual counts.</p>
+      </div>
+
+      <div class="cards-grid cards-3" style="margin-bottom:44px">
+        <div class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+          <h4>Real-Time Visual Intelligence</h4>
+          <p>AI captures every pallet, tote, and carton from MHE-mounted and fixed cameras. The Warehouse Visual Ontology maps objects to precise Aisle-Bay-Rack coordinates automatically.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+          <h4>Discrepancy Delta Diagnostics</h4>
+          <p>DDD automatically diagnoses root causes of inventory drift  flagging high-frequency pick errors, receiving-point friction, and "empty-but-assigned" slots before shipping failures occur.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <h4>Institutional Knowledge Protection</h4>
+          <p>Spatial DNA fingerprinting captures expert audit logic so new staff operate at specialist level within days  eliminating the "operational brain drain" from high staff turnover.</p>
+        </div>
+      </div>
+
+      <!-- WORKFLOW -->
+      <div style="background:var(--bg-card);border:1px solid var(--yellow-border);border-radius:var(--r-lg);padding:32px;margin-bottom:40px;box-shadow:var(--shadow-sm)">
+        <div style="font-family:var(--font-mono);font-size:.62rem;color:var(--text-muted);letter-spacing:.1em;margin-bottom:16px">YOUR SPATIALOPS INTELLIGENCE WORKFLOW</div>
+        <div class="workflow">
+          <div class="wstep"><div class="wstep-num">1</div><h4>Ingest</h4><p>Camera feeds from MHE, CCTV, or mobile devices</p></div>
+          <div class="wstep"><div class="wstep-num">2</div><h4>Map</h4><p>WVO converts pixels to Spatial Objects with coordinates</p></div>
+          <div class="wstep"><div class="wstep-num">3</div><h4>Diagnose</h4><p>DDD flags discrepancies, drift, and anomalies</p></div>
+          <div class="wstep"><div class="wstep-num">4</div><h4>Audit</h4><p>Passive Audit reports  no operational halt needed</p></div>
+        </div>
+      </div>
+
+      <!-- WHY CHOOSE US -->
+      <div class="section-header" style="margin-top:16px">
+        <div class="section-eyebrow">Why InventoryVisionHub</div>
+        <h2>Built differently from every solution you've tried</h2>
+        <p>Enterprise robotics cost £1M+. WMS tools see records, not reality. InventoryVisionHub bridges both  a modular SaaS platform targeting the UK mid-market 3PLs currently underserved.</p>
+      </div>
+
+      <div class="cards-grid cards-3" style="margin-bottom:44px">
+        <div class="card" style="border-top:3px solid var(--yellow)">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+          <h4>Passive  not disruptive</h4>
+          <p>Vision units retrofit onto existing forklifts and CCTV. No operational overhaul. No halting operations for manual counts. The platform audits passively while your warehouse runs normally.</p>
+        </div>
+        <div class="card" style="border-top:3px solid var(--success)">
+          <div class="card-icon" style="background:var(--success-bg);border-color:var(--success-border)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" color="var(--success)"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+          <h4>UK-trained AI models</h4>
+          <p>Models trained on British HSE racking guidelines, UK-specific SKU profiles, and operational failure patterns from high-volume UK ecommerce hubs  not generic global datasets.</p>
+        </div>
+        <div class="card" style="border-top:3px solid var(--info)">
+          <div class="card-icon" style="background:var(--info-bg);border-color:var(--info-border)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" color="var(--info)"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+          <h4>SME-priced, not enterprise</h4>
+          <p>Dexory robots cost millions. InventoryVisionHub starts at £100/month  designed for UK independent 3PLs and mid-market fulfilment centres with 1–50 employees.</p>
+        </div>
+        <div class="card" style="border-top:3px solid var(--warning)">
+          <div class="card-icon" style="background:var(--warning-bg);border-color:var(--warning-border)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" color="var(--warning)"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+          <h4>Spatial Sovereignty</h4>
+          <p>Institutional audit logic becomes a permanent organisational asset  cloned and preserved as Spatial DNA so expert knowledge survives even the highest staff turnover rates.</p>
+        </div>
+        <div class="card" style="border-top:3px solid var(--danger)">
+          <div class="card-icon" style="background:var(--danger-bg);border-color:var(--danger-border)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" color="var(--danger)"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+          <h4>Predictive  not reactive</h4>
+          <p>DDD identifies discrepancy risk in a zone before it causes a shipping error  rather than just recording a mismatch after a customer complaint arrives.</p>
+        </div>
+        <div class="card" style="border-top:3px solid var(--yellow)">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          <h4>Community Intelligence Network</h4>
+          <p>C-WIN provides anonymised accuracy benchmarks across UK warehouse sites  giving independent 3PLs the same strategic intelligence usually reserved for elite global retailers like Amazon.</p>
+        </div>
+      </div>
+
+      <!-- DASHBOARD PREVIEW -->
+      <div class="section-header">
+        <div class="section-eyebrow">Platform Preview</div>
+        <h2>What InventoryVisionHub looks like in practice</h2>
+        <p>A realistic walkthrough of the SpatialOps dashboard  how visual signals are processed, discrepancies flagged, and Passive Audit reports generated in real-time.</p>
+      </div>
+
+      <div style="background:var(--bg-card);border:1px solid var(--yellow-border);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-yellow);margin-bottom:44px">
+        <!-- Dashboard header -->
+        <div class="iv-dash-header">
+          <div style="display:flex;gap:7px">
+            <div style="width:11px;height:11px;border-radius:50%;background:#FF5F57"></div>
+            <div style="width:11px;height:11px;border-radius:50%;background:#FEBC2E"></div>
+            <div style="width:11px;height:11px;border-radius:50%;background:#28C840"></div>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:.65rem;color:var(--text-muted);margin-left:8px;letter-spacing:.08em">INVENTORYVISIONHUB · SITE: MIDLANDS-07 · PASSIVE AUDIT ACTIVE</div>
+          <div style="margin-left:auto;display:flex;gap:8px">
+            <div style="background:var(--success-bg);color:var(--success);border:1px solid var(--success-border);font-size:.6rem;font-family:var(--font-mono);padding:3px 9px;border-radius:20px;letter-spacing:.06em">ACCURACY: 94.2%</div>
+            <div style="background:var(--warning-bg);color:var(--warning);border:1px solid var(--warning-border);font-size:.6rem;font-family:var(--font-mono);padding:3px 9px;border-radius:20px;letter-spacing:.06em">3 DDD ALERTS</div>
+          </div>
+        </div>
+        <!-- Summary row -->
+        <div class="iv-dashboard-summary">
+          <div>
+            <div style="font-family:var(--font-mono);font-size:.55rem;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">Total Inventory Value</div>
+            <div style="font-family:var(--font-head);font-size:1.2rem;font-weight:800;color:var(--yellow)">£8.42M</div>
+            <div style="font-size:.72rem;color:var(--success)">+18.7% vs last month</div>
+          </div>
+          <div>
+            <div style="font-family:var(--font-mono);font-size:.55rem;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">Inventory Turnover</div>
+            <div style="font-family:var(--font-head);font-size:1.2rem;font-weight:800;color:var(--text-primary)">9.64x</div>
+            <div style="font-size:.72rem;color:var(--success)">+12.4% vs last month</div>
+          </div>
+          <div>
+            <div style="font-family:var(--font-mono);font-size:.55rem;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">Order Accuracy</div>
+            <div style="font-family:var(--font-head);font-size:1.2rem;font-weight:800;color:var(--success)">98.6%</div>
+            <div style="font-size:.72rem;color:var(--success)">+2.1% vs last month</div>
+          </div>
+          <div>
+            <div style="font-family:var(--font-mono);font-size:.55rem;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">Spatial Accuracy</div>
+            <div style="font-family:var(--font-head);font-size:1.2rem;font-weight:800;color:var(--yellow)">94.2%</div>
+            <div style="font-size:.72rem;color:var(--warning)">3 zones at risk</div>
+          </div>
+        </div>
+        <!-- Columns: DDD alerts + Zone map -->
+        <div class="iv-dashboard-columns">
+          <!-- DDD Alerts -->
+          <div style="padding:20px 22px;border-right:1px solid var(--border)">
+            <div style="font-family:var(--font-mono);font-size:.58rem;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px">DDD Active Alerts</div>
+            <div style="display:flex;flex-direction:column;gap:9px">
+              <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--danger-bg);border:1px solid var(--danger-border);border-radius:9px">
+                <span style="color:var(--danger);font-weight:700;font-size:1rem">⚠</span>
+                <div>
+                  <div style="font-size:.82rem;font-weight:600;color:var(--text-primary)">Bay 7-C: Spatial Drift Detected</div>
+                  <div style="font-size:.7rem;color:var(--text-muted)">WMS: 340 totes · Visual: 290 totes · Delta: 50</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--warning-bg);border:1px solid var(--warning-border);border-radius:9px">
+                <span style="color:var(--warning);font-weight:700;font-size:1rem">⚠</span>
+                <div>
+                  <div style="font-size:.82rem;font-weight:600;color:var(--text-primary)">Aisle 3: Empty-But-Assigned Slots</div>
+                  <div style="font-size:.7rem;color:var(--text-muted)">12 slots marked occupied  physically empty</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--success-bg);border:1px solid var(--success-border);border-radius:9px">
+                <span style="color:var(--success);font-weight:700;font-size:1rem">✓</span>
+                <div>
+                  <div style="font-size:.82rem;font-weight:600;color:var(--success)">Bay 2-A: Discrepancy Resolved</div>
+                  <div style="font-size:.7rem;color:var(--text-muted)">Auto-remediation pathway completed · 14:32</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--success-bg);border:1px solid var(--success-border);border-radius:9px">
+                <span style="color:var(--success);font-weight:700;font-size:1rem">✓</span>
+                <div>
+                  <div style="font-size:.82rem;font-weight:600;color:var(--success)">Receiving Dock: 98% Accuracy</div>
+                  <div style="font-size:.7rem;color:var(--text-muted)">Vision count matches GRN  no drift detected</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Spatial DNA map -->
+          <div style="padding:20px 22px">
+            <div style="font-family:var(--font-mono);font-size:.58rem;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px">Spatial Health Map</div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px">
+              <div style="background:var(--success-bg);border:1px solid var(--success-border);border-radius:8px;padding:10px;text-align:center"><div style="font-size:.65rem;font-weight:700;color:var(--success)">BAY 1</div><div style="font-size:.6rem;color:var(--text-muted)">98% ✓</div></div>
+              <div style="background:var(--success-bg);border:1px solid var(--success-border);border-radius:8px;padding:10px;text-align:center"><div style="font-size:.65rem;font-weight:700;color:var(--success)">BAY 2</div><div style="font-size:.6rem;color:var(--text-muted)">97% ✓</div></div>
+              <div style="background:var(--success-bg);border:1px solid var(--success-border);border-radius:8px;padding:10px;text-align:center"><div style="font-size:.65rem;font-weight:700;color:var(--success)">BAY 3</div><div style="font-size:.6rem;color:var(--text-muted)">96% ✓</div></div>
+              <div style="background:var(--warning-bg);border:1px solid var(--warning-border);border-radius:8px;padding:10px;text-align:center"><div style="font-size:.65rem;font-weight:700;color:var(--warning)">AISLE 3</div><div style="font-size:.6rem;color:var(--text-muted)">78% ⚠</div></div>
+              <div style="background:var(--success-bg);border:1px solid var(--success-border);border-radius:8px;padding:10px;text-align:center"><div style="font-size:.65rem;font-weight:700;color:var(--success)">BAY 5</div><div style="font-size:.6rem;color:var(--text-muted)">99% ✓</div></div>
+              <div style="background:var(--success-bg);border:1px solid var(--success-border);border-radius:8px;padding:10px;text-align:center"><div style="font-size:.65rem;font-weight:700;color:var(--success)">BAY 6</div><div style="font-size:.6rem;color:var(--text-muted)">95% ✓</div></div>
+              <div style="background:var(--danger-bg);border:1px solid var(--danger-border);border-radius:8px;padding:10px;text-align:center"><div style="font-size:.65rem;font-weight:700;color:var(--danger)">BAY 7</div><div style="font-size:.6rem;color:var(--text-muted)">85% ✗</div></div>
+              <div style="background:var(--success-bg);border:1px solid var(--success-border);border-radius:8px;padding:10px;text-align:center"><div style="font-size:.65rem;font-weight:700;color:var(--success)">BAY 8</div><div style="font-size:.6rem;color:var(--text-muted)">98% ✓</div></div>
+            </div>
+            <div style="background:var(--yellow-dim);border:1px solid var(--yellow-border);border-radius:9px;padding:12px">
+              <div style="font-size:.75rem;font-weight:600;color:var(--yellow);margin-bottom:4px">🧬 Spatial DNA Status</div>
+              <div style="font-size:.73rem;color:var(--text-muted)">Senior supervisor audit logic preserved · 847 spatial patterns captured · Last fingerprint: 2hrs ago</div>
+            </div>
+          </div>
+        </div>
+        <!-- Bottom action bar -->
+        <div style="background:rgba(245,200,66,0.04);border-top:1px solid var(--border);padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div style="font-size:.82rem;color:var(--text-muted)">
+            <span style="color:var(--warning);font-weight:600">2 active DDD alerts require attention.</span> Bay 7-C spatial drift may affect 50 units. Auto-remediation pathway available.
+          </div>
+          <div style="display:flex;gap:10px">
+            <button onclick="showPage('demo',null)" style="padding:9px 20px;border-radius:8px;background:var(--yellow);color:#000;font-family:var(--font-body);font-size:.82rem;font-weight:700;border:none;cursor:pointer">Run DDD Audit →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trust bar -->
+      <div style="background:var(--bg-card);border:1px solid var(--yellow-border);border-radius:var(--r-lg);padding:32px 40px;display:flex;align-items:center;gap:36px;flex-wrap:wrap;margin-bottom:36px">
+        <div style="flex:1;min-width:200px">
+          <div style="font-family:var(--font-head);font-size:1.6rem;font-weight:800;color:var(--text-primary);margin-bottom:4px">Built for UK Mid-Market 3PLs</div>
+          <div style="font-size:.88rem;color:var(--text-muted)">Prototype stage · Validating with Midlands Golden Triangle warehouses · 2026</div>
+        </div>
+        <div style="display:flex;gap:24px;flex-wrap:wrap">
+          <div style="text-align:center">
+            <div style="font-family:var(--font-head);font-size:1.8rem;font-weight:800;color:var(--yellow)">£100–400</div>
+            <div style="font-size:.75rem;color:var(--text-muted);margin-top:3px">/month when live</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-family:var(--font-head);font-size:1.8rem;font-weight:800;color:var(--success)">25–40%</div>
+            <div style="font-size:.75rem;color:var(--text-muted);margin-top:3px">audit speed increase</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-family:var(--font-head);font-size:1.8rem;font-weight:800;color:var(--text-primary)">50,000</div>
+            <div style="font-size:.75rem;color:var(--text-muted);margin-top:3px">UK industrial units target</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div style="text-align:center;padding:20px 0 40px">
+        <h2 style="color:var(--text-primary);margin-bottom:12px">Ready to close your Visibility Gap?</h2>
+        <p style="color:var(--text-muted);margin-bottom:28px;max-width:560px;margin-left:auto;margin-right:auto">We're looking for UK 3PLs and fulfilment centres to test InventoryVisionHub  free during the prototype stage, no hardware commitment required to start.</p>
+        <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+          <button onclick="showPage('demo',null)" style="padding:15px 28px;border-radius:10px;background:var(--yellow);color:#000;font-family:var(--font-body);font-size:.95rem;font-weight:700;border:none;cursor:pointer">Try the Demo Free</button>
+          <button onclick="showPage('contact',null)" style="padding:15px 28px;border-radius:10px;background:transparent;color:var(--text-primary);font-family:var(--font-body);font-size:.95rem;font-weight:500;border:1px solid var(--yellow-border);cursor:pointer;">Book a Pilot Call</button>
+        </div>
+        <p style="font-size:.75rem;color:var(--text-muted);margin-top:14px">Free prototype stage · No credit card required · UK Midlands focus</p>
+      </div>
+    </div>
+  </div><!-- /home -->
+
+  <!-- ════════════════ PAGE: PROBLEM ════════════════ -->
+  <div class="page" id="page-problem">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">The everyday reality</div>
+        <h2>The Visibility Gap is draining UK warehouse margins</h2>
+        <p>72% of logistics leaders are aware of the disconnect between WMS records and physical reality  yet only 12% have any technical framework to bridge it. The cost is staggering.</p>
+      </div>
+      <div class="callout-grid">
+        <div class="callout"><span class="callout-val">£3.2B</span><div class="callout-desc">Annual UK revenue loss from inventory control failures and digital-physical blindness across the logistics sector.</div></div>
+        <div class="callout"><span class="callout-val">81%</span><div class="callout-desc">of warehouse directors admit manual cycle-counting is an unsustainable bottleneck, aligning with rising UK labour costs.</div></div>
+        <div class="callout"><span class="callout-val">58%</span><div class="callout-desc">still use handheld barcode scanners and spreadsheets as their primary inventory governance method in 2025.</div></div>
+      </div>
+      <div class="cards-grid cards-2" style="margin-bottom:40px">
+        <div class="chart-wrap">
+          <div class="chart-title">Root Causes of Inventory Drift</div>
+          <div class="chart-sub">Primary sources of physical-digital discrepancy in UK warehouses</div>
+          <div class="chart-canvas-wrap"><canvas id="causeChart"></canvas></div>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-title">Willingness to Pay  Monthly SaaS</div>
+          <div class="chart-sub">UK logistics directors surveyed on SpatialOps platform pricing</div>
+          <div class="chart-canvas-wrap"><canvas id="wtpChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-eyebrow">The structural problem</div>
+        <h2>Why existing solutions fail mid-market 3PLs</h2>
+        <p>The UK logistics sector faces a critical gap: enterprise robotics require million-pound CAPEX, while generic WMS tools have zero perception layer to verify physical reality.</p>
+      </div>
+
+      <div class="before-after">
+        <div class="ba-before">
+          <div class="ba-label">⚠ Current State  Without InventoryVisionHub</div>
+          <div class="ba-step"><div class="ba-step-icon">❌</div><div>Manual cycle counts cost £30K–£50K/year in payroll  yet are outdated the moment completed</div></div>
+          <div class="ba-step"><div class="ba-step-icon">❌</div><div>WMS says 340 totes in Bay 7. Floor team finds 290. No alert was triggered. No record of when drift began.</div></div>
+          <div class="ba-step"><div class="ba-step-icon">❌</div><div>Senior ICQA supervisor resigns. 15 years of audit logic and spatial knowledge disappears with them.</div></div>
+          <div class="ba-step"><div class="ba-step-icon">❌</div><div>Shipping error rate: 22+ per month. Root cause investigation takes 3 days of manual checking.</div></div>
+        </div>
+        <div class="ba-after">
+          <div class="ba-label">✓ Future State  With InventoryVisionHub</div>
+          <div class="ba-step"><div class="ba-step-icon">✓</div><div>Passive forklift cameras audit every movement  25–40% faster than manual counts, zero operational disruption.</div></div>
+          <div class="ba-step"><div class="ba-step-icon">✓</div><div>DDD flags Bay 7 spatial drift within minutes of occurrence. Auto-remediation pathway issued immediately.</div></div>
+          <div class="ba-step"><div class="ba-step-icon">✓</div><div>Spatial DNA fingerprinting preserves audit logic permanently. New hires reach proficiency within 14 days.</div></div>
+          <div class="ba-step"><div class="ba-step-icon">✓</div><div>Shipping errors reduced by 22%. Discrepancy root causes identified in real-time, not days after the fact.</div></div>
+        </div>
+      </div>
+
+      <div class="highlight-box">
+        <h3>The Structural Visibility Gap</h3>
+        <p style="margin-bottom:16px">72% of effective AI and automation adoption currently occurs in "Big Tier" logistics firms (like Amazon or Ocado) with dedicated R&D and ICQA engineering budgets. Only 12% of mid-market 3PLs have moved beyond manual handheld scanner monitoring to machine-executable vision workflows.</p>
+        <p>InventoryVisionHub addresses this directly  providing mid-market retailers with the precision tools needed to compete in tighter fiscal markets without the multi-million pound CAPEX requirement.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ PAGE: SOLUTION ════════════════ -->
+  <div class="page" id="page-solution">
+    <div class="hero" style="padding:52px 52px 48px">
+      <div style="position:relative;z-index:1;max-width:800px">
+        <div class="section-eyebrow" style="margin-bottom:14px">Platform Architecture</div>
+        <h1>The Vision-to-Operational <em>State Engine</em></h1>
+        <p class="hero-sub">A continuous intelligence lifecycle linking inbound receiving diagnostics, real-time rack-level signals, and automated audit outcomes  transforming inventory management from a manual variable into a precise operational driver.</p>
+      </div>
+    </div>
+    <div class="section">
+      <div class="feature-row">
+        <div class="feature-text">
+          <h3>Warehouse Visual Ontology (WVO)</h3>
+          <p>The WVO is the core intelligence layer  a proprietary schema that converts raw image data into structured "Spatial Objects", preserving the operational nuances of specific storage types (narrow-aisle, bulk-floor, pallet-racking).</p>
+          <ul class="feature-list">
+            <li>Maps detected objects (pallets, totes, cartons) to precise Aisle-Bay-Rack coordinates</li>
+            <li>Benchmarks and clones optimal storage logic across diverse facility footprints</li>
+            <li>UK-trained on British HSE racking guidelines and UK-specific SKU profiles</li>
+            <li>Supports narrow-aisle, bulk floor, and pallet-racking storage categories</li>
+          </ul>
+        </div>
+        <div class="feature-visual">
+          <div style="font-family:var(--font-mono);font-size:.6rem;color:var(--text-muted);letter-spacing:.1em;margin-bottom:14px">WVO SPATIAL MAPPING · LIVE</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+            <div style="background:var(--success-bg);border:1px solid var(--success-border);border-radius:8px;padding:10px;text-align:center"><div style="font-size:.65rem;color:var(--success);font-weight:700">A1-01</div><div style="font-size:.58rem;color:var(--text-muted)">48 TOTES ✓</div></div>
+            <div style="background:var(--success-bg);border:1px solid var(--success-border);border-radius:8px;padding:10px;text-align:center"><div style="font-size:.65rem;color:var(--success);font-weight:700">A1-02</div><div style="font-size:.58rem;color:var(--text-muted)">36 PALLETS ✓</div></div>
+            <div style="background:var(--danger-bg);border:1px solid var(--danger-border);border-radius:8px;padding:10px;text-align:center"><div style="font-size:.65rem;color:var(--danger);font-weight:700">A1-03</div><div style="font-size:.58rem;color:var(--text-muted)">DRIFT ✗</div></div>
+            <div style="background:var(--success-bg);border:1px solid var(--success-border);border-radius:8px;padding:10px;text-align:center"><div style="font-size:.65rem;color:var(--success);font-weight:700">A2-01</div><div style="font-size:.58rem;color:var(--text-muted)">12 CARTONS ✓</div></div>
+            <div style="background:var(--warning-bg);border:1px solid var(--warning-border);border-radius:8px;padding:10px;text-align:center"><div style="font-size:.65rem;color:var(--warning);font-weight:700">A2-02</div><div style="font-size:.58rem;color:var(--text-muted)">EMPTY ⚠</div></div>
+            <div style="background:var(--success-bg);border:1px solid var(--success-border);border-radius:8px;padding:10px;text-align:center"><div style="font-size:.65rem;color:var(--success);font-weight:700">A2-03</div><div style="font-size:.58rem;color:var(--text-muted)">24 TOTES ✓</div></div>
+          </div>
+          <div style="font-size:.72rem;color:var(--text-muted)">847 spatial patterns captured · 3 locations flagged for remediation</div>
+        </div>
+      </div>
+
+      <div class="feature-row reverse">
+        <div class="feature-text">
+          <h3>Discrepancy Delta Diagnostics (DDD)</h3>
+          <p>DDD automatically diagnoses root causes of inventory drift by analysing the delta between the system's expected record and the actual visual state  identifying the "why" before a shipping error occurs.</p>
+          <ul class="feature-list">
+            <li>Real-time detection of "occupied-but-unrecorded" and "empty-but-assigned" locations</li>
+            <li>Identifies high-frequency pick errors and receiving-point friction automatically</li>
+            <li>Maps discrepancy events to movement profiles captured by MHE cameras</li>
+            <li>Generates evidence-based remediation steps for floor teams instantly</li>
+          </ul>
+        </div>
+        <div class="feature-visual">
+          <div style="font-family:var(--font-mono);font-size:.6rem;color:var(--text-muted);letter-spacing:.1em;margin-bottom:14px">DDD ENGINE · ACTIVE DIAGNOSTICS</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="background:var(--danger-bg);border:1px solid var(--danger-border);border-radius:9px;padding:12px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                <span style="font-size:.78rem;font-weight:600;color:var(--danger)">DRIFT DETECTED: Bay 7-C</span>
+                <span style="font-family:var(--font-mono);font-size:.6rem;color:var(--text-muted)">14:47</span>
+              </div>
+              <div style="font-size:.72rem;color:var(--text-muted)">Root cause: Peak picking velocity in prior shift. Delta: -50 totes. Auto-remediation: Cycle count prioritised.</div>
+            </div>
+            <div style="background:var(--warning-bg);border:1px solid var(--warning-border);border-radius:9px;padding:12px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                <span style="font-size:.78rem;font-weight:600;color:var(--warning)">EMPTY-BUT-ASSIGNED: Aisle 3</span>
+                <span style="font-family:var(--font-mono);font-size:.6rem;color:var(--text-muted)">13:22</span>
+              </div>
+              <div style="font-size:.72rem;color:var(--text-muted)">12 slots show digital occupancy, visual confirms empty. WMS sync triggered automatically.</div>
+            </div>
+            <div style="background:var(--success-bg);border:1px solid var(--success-border);border-radius:9px;padding:12px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                <span style="font-size:.78rem;font-weight:600;color:var(--success)">RESOLVED: Bay 2-A</span>
+                <span style="font-family:var(--font-mono);font-size:.6rem;color:var(--text-muted)">12:10</span>
+              </div>
+              <div style="font-size:.72rem;color:var(--text-muted)">Remediation complete. Physical-digital alignment restored. Spatial DNA updated.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature-row">
+        <div class="feature-text">
+          <h3>Spatial DNA &amp; Institutional Memory</h3>
+          <p>Spatial DNA fingerprinting converts individual employee floor-audit knowledge into a structured, permanent organisational asset  ensuring expert logic survives staff turnover and guides new hires immediately.</p>
+          <ul class="feature-list">
+            <li>Captures pallet-drift patterns, optimal slotting strategies, and aisle risk profiles</li>
+            <li>New warehouse hires reach audit-check proficiency within 14 days (vs 45-day historical average)</li>
+            <li>Institutional knowledge preserved across seasons, staff changes, and facility expansions</li>
+            <li>Spatial Equity scoring shows long-term value of floor knowledge as an organisational asset</li>
+          </ul>
+        </div>
+        <div class="feature-visual">
+          <div style="font-family:var(--font-mono);font-size:.6rem;color:var(--text-muted);letter-spacing:.1em;margin-bottom:14px">SPATIAL DNA · INSTITUTIONAL MEMORY</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="background:var(--yellow-dim);border:1px solid var(--yellow-border);border-radius:9px;padding:12px">
+              <div style="font-size:.78rem;font-weight:600;color:var(--yellow);margin-bottom:4px">🧬 Audit Pattern #847</div>
+              <div style="font-size:.72rem;color:var(--text-muted)">High-velocity tote zone: Christmas peak surge increases drift risk by 340% in Bays 6–9. Fingerprinted from 3 seasons of data.</div>
+            </div>
+            <div style="background:var(--yellow-dim);border:1px solid var(--yellow-border);border-radius:9px;padding:12px">
+              <div style="font-size:.78rem;font-weight:600;color:var(--yellow);margin-bottom:4px">🧬 Slotting Logic #312</div>
+              <div style="font-size:.72rem;color:var(--text-muted)">Electronics SKUs: Aisle 1 optimal for fast-pick. Relocation to Aisle 4 increases pick errors by 18%. Expert-captured.</div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:8px">
+              <span style="font-size:.72rem;color:var(--text-muted)">847 patterns captured</span>
+              <span style="font-size:.72rem;color:var(--text-muted)">14 days avg proficiency</span>
+              <span style="font-size:.72rem;color:var(--success)">Spatial Equity: £1.28M</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-eyebrow">Technical Architecture</div>
+        <h2>Four-phase SpatialOps intelligence lifecycle</h2>
+      </div>
+      <div class="evidence-flow" style="margin-bottom:44px">
+        <div class="ev-step"><div class="ev-step-icon">📷</div><div class="ev-step-label">Vision Ingestion</div></div>
+        <div class="ev-step"><div class="ev-step-icon">🗺️</div><div class="ev-step-label">WVO Mapping</div></div>
+        <div class="ev-step"><div class="ev-step-icon">🔍</div><div class="ev-step-label">DDD Diagnosis</div></div>
+        <div class="ev-step"><div class="ev-step-icon">📊</div><div class="ev-step-label">Audit Report</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ PAGE: PLATFORM PREVIEW ════════════════ -->
+  <div class="page" id="page-example">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">Platform Walkthrough</div>
+        <h2>A real-world SpatialOps audit in practice</h2>
+        <p>A walkthrough of how InventoryVisionHub processes a warehouse discrepancy  from camera ingestion to DDD diagnosis to Passive Audit resolution.</p>
+      </div>
+
+      <div class="before-after" style="margin-bottom:44px">
+        <div class="ba-before">
+          <div class="ba-label">⚠ The Situation  Typical UK 3PL</div>
+          <div class="ba-step"><div class="ba-step-icon">📋</div><div>WMS records 340 totes in Bay 7-C. Last manual count was 6 days ago during a quiet shift. No alerts triggered.</div></div>
+          <div class="ba-step"><div class="ba-step-icon">📦</div><div>Peak outbound event (Christmas surge) moved 50 totes without WMS update  common during high-velocity picking.</div></div>
+          <div class="ba-step"><div class="ba-step-icon">🚨</div><div>Customer order for 50 units dispatched. Carrier picks from Bay 7-C. Only 290 available. Shortfall: 50 units.</div></div>
+          <div class="ba-step"><div class="ba-step-icon">💸</div><div>Shipping error. Customer complaint. 3-day root cause investigation. £4,200 remediation cost.</div></div>
+        </div>
+        <div class="ba-after">
+          <div class="ba-label">✓ With InventoryVisionHub  Same Scenario</div>
+          <div class="ba-step"><div class="ba-step-icon">📷</div><div>Forklift camera passively captures tote movement during peak picking. Vision signal: tote count dropping in Bay 7-C.</div></div>
+          <div class="ba-step"><div class="ba-step-icon">🔍</div><div>DDD flags spatial drift at 14:47. Delta: -50 totes vs WMS record. Root cause: peak outbound surge. Alert sent immediately.</div></div>
+          <div class="ba-step"><div class="ba-step-icon">🗺️</div><div>WVO identifies alternative stock in Bay 5-A. Auto-remediation pathway: re-route order fulfilment to available stock.</div></div>
+          <div class="ba-step"><div class="ba-step-icon">✅</div><div>Order fulfilled correctly. WMS synced. Spatial DNA updated with peak-season drift pattern for future prevention.</div></div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-eyebrow">Audit Intelligence Timeline</div>
+        <h2>From visual signal to resolved discrepancy</h2>
+      </div>
+
+      <div style="background:var(--bg-card);border:1px solid var(--yellow-border);border-radius:var(--r-lg);padding:32px;margin-bottom:44px">
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-date">09:15 AM</div>
+            <div class="tl-line"><div class="tl-dot"></div></div>
+            <div class="tl-content"><h4>Peak outbound shift begins</h4><p>MHE cameras begin passive capture across all 12 bays. Baseline spatial state recorded by WVO engine.</p></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-date">11:30 AM</div>
+            <div class="tl-line"><div class="tl-dot"></div></div>
+            <div class="tl-content"><h4>High-velocity picking detected in Bay 7</h4><p>Forklift camera records 34 tote movements from Bay 7-C. WVO flags velocity spike: 3.2× baseline rate.</p></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-date">14:47 PM</div>
+            <div class="tl-line"><div class="tl-dot" style="background:var(--danger)"></div></div>
+            <div class="tl-content"><h4 style="color:var(--danger)">DDD Alert: Spatial Drift Detected</h4><p style="color:var(--text-muted)">WVO visual count: 290 totes. WMS record: 340 totes. Delta: -50. Root cause: unrecorded peak movements. Alert severity: HIGH.</p></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-date">14:49 PM</div>
+            <div class="tl-line"><div class="tl-dot"></div></div>
+            <div class="tl-content"><h4>Auto-remediation pathway issued</h4><p>Floor supervisor alerted via dashboard. Remediation steps: WMS reconciliation + alternative stock located in Bay 5-A (58 units available).</p></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-date">15:12 PM</div>
+            <div class="tl-line"><div class="tl-dot" style="background:var(--success)"></div></div>
+            <div class="tl-content"><h4 style="color:var(--success)">Discrepancy Resolved</h4><p>WMS synced. Order rerouted to Bay 5-A. Physical-digital alignment restored. Spatial DNA updated with peak-surge drift pattern #847.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics-bar">
+        <div class="metric">
+          <span class="metric-val">28%</span>
+          <span class="metric-label">Avg audit speed increase across pilot sites</span>
+          <span class="metric-delta">↑ vs manual cycle count baseline</span>
+        </div>
+        <div class="metric">
+          <span class="metric-val">22%</span>
+          <span class="metric-label">Reduction in shipping errors via DDD calibration</span>
+          <span class="metric-delta">↑ vs pre-deployment baseline</span>
+        </div>
+        <div class="metric">
+          <span class="metric-val">14 days</span>
+          <span class="metric-label">New hire audit proficiency (vs 45-day average)</span>
+          <span class="metric-delta">↑ Spatial DNA guided onboarding</span>
+        </div>
+        <div class="metric">
+          <span class="metric-val">4.6/5</span>
+          <span class="metric-label">User satisfaction  Institutional Knowledge Protection</span>
+          <span class="metric-delta">↑ Pilot site average score</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ PAGE: DEMO ════════════════ -->
+  <div class="page" id="page-demo">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">Interactive Demo</div>
+        <h2>Run a SpatialOps audit for your warehouse scenario</h2>
+        <p>Select your warehouse type and storage category to see how InventoryVisionHub would diagnose discrepancies and generate a Passive Audit report in real-time.</p>
+      </div>
+      <div class="demo-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start">
+        <div class="demo-widget">
+          <h3>Spatial Audit Simulator</h3>
+          <p class="sub">Select your storage scenario to generate a DDD diagnostic report.</p>
+          <label style="font-size:.82rem;color:var(--text-primary);font-weight:600;display:block;margin-bottom:6px">Warehouse Type</label>
+          <select id="warehouseType" class="demo-select">
+            <option value="threedpl">Mid-market UK 3PL (25,000 sq ft)</option>
+            <option value="ecomm">Ecommerce Fulfilment Centre</option>
+            <option value="grocery">Grocery Logistics Group</option>
+            <option value="darks">Urban Dark Store / Last-Mile Hub</option>
+            <option value="mfg">Manufacturing Distribution Centre</option>
+          </select>
+          <label style="font-size:.82rem;color:var(--text-primary);font-weight:600;display:block;margin-bottom:6px">Primary Storage Category</label>
+          <select id="storageType" class="demo-select">
+            <option value="totes">High-Velocity Tote Zones</option>
+            <option value="pallets">Bulk Pallet Racking</option>
+            <option value="mixed">Mixed SKU (Totes + Cartons)</option>
+            <option value="narrow">Narrow-Aisle Storage</option>
+            <option value="floorstack">Floor-Stack / Bulk Floor</option>
+          </select>
+          <button class="demo-run-btn" onclick="runSpatialDemo()">Run Spatial Audit →</button>
+          <div class="demo-output" id="demoOutput">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+              <div>
+                <div style="font-family:var(--font-mono);font-size:.6rem;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase">Spatial Accuracy Score</div>
+                <div class="demo-score" id="demoScore"></div>
+              </div>
+              <div id="demoStatus" style="padding:4px 12px;border-radius:20px;font-family:var(--font-mono);font-size:.65rem;font-weight:700"></div>
+            </div>
+            <div class="demo-bars">
+              <div class="demo-bar-row"><div class="demo-bar-label">WVO Coverage</div><div class="demo-bar-track"><div class="demo-bar-fill" id="bar1"></div></div><div class="demo-bar-val" id="bv1">0%</div></div>
+              <div class="demo-bar-row"><div class="demo-bar-label">Pick Accuracy</div><div class="demo-bar-track"><div class="demo-bar-fill" id="bar2"></div></div><div class="demo-bar-val" id="bv2">0%</div></div>
+              <div class="demo-bar-row"><div class="demo-bar-label">DDD Confidence</div><div class="demo-bar-track"><div class="demo-bar-fill" id="bar3"></div></div><div class="demo-bar-val" id="bv3">0%</div></div>
+              <div class="demo-bar-row"><div class="demo-bar-label">Spatial Equity</div><div class="demo-bar-track"><div class="demo-bar-fill" id="bar4"></div></div><div class="demo-bar-val" id="bv4">0%</div></div>
+            </div>
+            <div style="margin-top:14px">
+              <div style="font-family:var(--font-mono);font-size:.58rem;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px">DDD Alert Tags</div>
+              <div class="status-pills" id="demoTags"></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);padding:24px;margin-bottom:18px">
+            <div style="font-family:var(--font-mono);font-size:.58rem;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px">DDD Diagnostics Timeline</div>
+            <div id="demoTimeline" style="display:flex;flex-direction:column;gap:10px">
+              <div style="color:var(--text-muted);font-size:.83rem;padding:16px;text-align:center;border:1px dashed var(--border);border-radius:9px">Run an audit to see the DDD timeline →</div>
+            </div>
+          </div>
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);padding:24px">
+            <div style="font-family:var(--font-mono);font-size:.58rem;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">Spatial Intelligence Summary</div>
+            <div id="demoSummary" style="font-size:.83rem;color:var(--text-muted);line-height:1.7">Select a warehouse type and run the audit to see your SpatialOps diagnostic summary.</div>
+            <div id="demoPreventBlock" style="display:none;margin-top:14px">
+              <div style="font-family:var(--font-mono);font-size:.58rem;color:var(--yellow);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px">🧬 Spatial DNA Recommendation</div>
+              <div id="demoPreventText" style="font-size:.83rem;color:var(--text-muted);line-height:1.7"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ PAGE: FAQ ════════════════ -->
+  <div class="page" id="page-faq">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">Frequently Asked Questions</div>
+        <h2>Everything you need to know about InventoryVisionHub</h2>
+        <p>Common questions from UK warehouse operations directors and logistics managers about the SpatialOps platform.</p>
+      </div>
+      <div style="max-width:760px">
+        <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this)">What exactly is InventoryVisionHub?<div class="faq-icon">+</div></button><div class="faq-answer">InventoryVisionHub is an AI-powered SpatialOps intelligence platform for UK warehousing and 3PL operators. It converts camera footage from forklifts, CCTV, and mobile devices into structured inventory intelligence  detecting discrepancies, auditing space passively, and preserving institutional floor knowledge as Spatial DNA. It bridges the gap between WMS records and physical reality without halting operations.</div></div>
+        <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this)">Do I need special cameras or hardware?<div class="faq-icon">+</div></button><div class="faq-answer">No  InventoryVisionHub is designed to work with your existing infrastructure. It can ingest footage from standard CCTV cameras, smartphone images, and forklift-mounted webcams. For advanced passive audit capability, Material Handling Vision Units (retrofit camera kits) are available at £600/unit setup fee  but the platform starts working immediately with cameras you already have.</div></div>
+        <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this)">What is Discrepancy Delta Diagnostics (DDD)?<div class="faq-icon">+</div></button><div class="faq-answer">DDD is the core diagnostic engine of InventoryVisionHub. It automatically identifies the delta between your WMS system records and the actual visual state of your warehouse floor  flagging misplaced stock, empty-but-assigned slots, and spatial drift in real-time. Critically, it identifies the root cause (e.g. peak picking velocity, receiving friction) rather than just recording that a discrepancy exists.</div></div>
+        <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this)">How is this different from our existing WMS?<div class="faq-icon">+</div></button><div class="faq-answer">Your WMS manages records  what the system thinks is there. InventoryVisionHub verifies physical reality  what actually is there. WMS tools have zero perception layer; they cannot see the floor. InventoryVisionHub sits above your WMS, providing a continuous visual truth-check that closes the physical-digital gap. It integrates with your existing WMS rather than replacing it.</div></div>
+        <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this)">How is this different from drone or robotics solutions like Dexory?<div class="faq-icon">+</div></button><div class="faq-answer">Enterprise robotics (Dexory, Gather AI) require significant CAPEX  often £500K–£1M+  and extensive infrastructure changes that mid-market UK 3PLs cannot justify. InventoryVisionHub is a software-first SaaS platform starting at £100/month, designed to retrofit onto your existing cameras and operate without hardware lock-in. It targets the UK mid-market specifically, with AI models trained on British racking standards and operational patterns.</div></div>
+        <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this)">What is "Spatial DNA" and why does it matter?<div class="faq-icon">+</div></button><div class="faq-answer">Spatial DNA is the institutional knowledge of your warehouse floor  the audit logic, slotting strategies, risk zones, and peak-season patterns that your best ICQA supervisors hold in their heads. When they leave, that knowledge is lost, causing what we call "operational brain drain". InventoryVisionHub fingerprints this knowledge automatically, converting it into a permanent organisational asset so new hires operate at specialist level within 14 days rather than 45.</div></div>
+        <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this)">Is this UK GDPR compliant? What happens to our operational imagery?<div class="faq-icon">+</div></button><div class="faq-answer">Yes  InventoryVisionHub is built with UK GDPR compliance from day one. Operational imagery is processed with privacy-by-design principles and stored with AES-256 encryption. Image data is never shared with third parties or used to train models on behalf of other clients. Anonymised performance data for the Community Waste Intelligence Network (C-WIN) uses aggregated benchmarks only  never raw facility data.</div></div>
+        <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this)">How much does InventoryVisionHub cost?<div class="faq-icon">+</div></button><div class="faq-answer">Pricing is tiered by SaaS subscription: Starter (£100/month) for basic zone-occupancy tracking and Spatial DNA visualisation; Professional (£300/month) for full DDD, Signal-to-Action workflows, and WMS/ERP integrations; Enterprise (£400/month) for Passive-to-Audit Pipeline, Material Handling Vision Units, and C-WIN benchmarking access. During the prototype stage, early pilot partners access the platform free of charge.</div></div>
+        <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this)">What results have pilot sites seen?<div class="faq-icon">+</div></button><div class="faq-answer">Across 5 UK pilot locations (London, Manchester, Birmingham), participating sites saw a 28% average increase in audit speed, an 18% reduction in physical-digital mismatch events, and new warehouse hires reaching audit proficiency within 14 days (versus a 45-day historical average). User satisfaction scored 4.6/5 for institutional knowledge protection and 4.2/5 for WMS integration ease.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ PAGE: CONTACT ════════════════ -->
+  <div class="page" id="page-contact">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">Get In Touch</div>
+        <h2>Book a pilot or share your feedback</h2>
+        <p>We're actively recruiting UK 3PLs and fulfilment centres for our prototype pilot programme. Tell us about your warehouse and the Visibility Gap challenges you're facing.</p>
+      </div>
+      <div class="contact-grid">
+        <div>
+          <form class="contact-form" onsubmit="handleContactSubmit(event)">
+            <div class="form-row">
+              <div class="form-group"><label>First Name</label><input type="text" class="form-control" placeholder="Your first name" required></div>
+              <div class="form-group"><label>Last Name</label><input type="text" class="form-control" placeholder="Your last name" required></div>
+            </div>
+            <div class="form-group"><label>Business Email</label><input type="email" class="form-control" placeholder="ops@your3pl.co.uk" required></div>
+            <div class="form-group"><label>Company / Warehouse Name</label><input type="text" class="form-control" placeholder="Midlands Fulfilment Ltd" required></div>
+            <div class="form-group"><label>Warehouse Location (UK region)</label>
+              <select class="form-control">
+                <option>Midlands Golden Triangle</option>
+                <option>London / South East</option>
+                <option>North West (Manchester / Liverpool)</option>
+                <option>Yorkshire / Northern Powerhouse</option>
+                <option>Scotland / Wales / Northern Ireland</option>
+                <option>Other UK region</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Your biggest Visibility Gap challenge</label><textarea class="form-control" placeholder="e.g. We lose 15+ hours per week on manual cycle counts, and our WMS accuracy is below 90%..."></textarea></div>
+            <button type="submit" class="form-submit">Send Message →</button>
+            <div id="form-status" style="margin-top:10px"></div>
+          </form>
+        </div>
+        <div class="contact-info-card">
+          <h3>Pilot Programme  2026</h3>
+          <p>We're looking for 8–12 Midlands-based independent 3PLs and fulfilment centres for our Phase 1 validation pilot. No cost, no commitment.</p>
+          <div class="contact-item">
+            <div class="contact-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0116 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+            <div><div class="contact-item-label">Launch Territory</div><div class="contact-item-text">Midlands Golden Triangle<br>Birmingham · Coventry · Derby</div></div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+            <div><div class="contact-item-label">Contact</div><div class="contact-item-text">inventoryvisionhub@outlook.com<br>Response within 24 hours</div></div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+            <div><div class="contact-item-label">Pricing from</div><div class="contact-item-text">£100/month · Starter plan<br>Free during prototype pilot stage</div></div>
+          </div>
+          <div style="background:var(--yellow-dim);border:1px solid var(--yellow-border);border-radius:var(--r);padding:16px;margin-top:8px">
+            <div style="font-size:.78rem;font-weight:600;color:var(--yellow);margin-bottom:5px">🧬 Pilot Criteria</div>
+            <div style="font-size:.78rem;color:var(--text-muted);line-height:1.7">UK-based · 5,000+ sq ft · Any camera infrastructure · Mid-market 3PL, fulfilment centre, or founder-led logistics business</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ PAGE: MARKET ════════════════ -->
+  <div class="page" id="page-market">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">Market Context</div>
+        <h2>UK SpatialOps market  a £14.2B opportunity</h2>
+        <p>The global AI-driven warehouse management market was valued at USD 12.4B in 2024, growing at 26.8% CAGR through 2034. The UK warehousing tech market alone is valued at £14.2B  with only 12% of mid-market 3PLs currently using machine-executable vision workflows.</p>
+      </div>
+      <div class="callout-grid">
+        <div class="callout"><span class="callout-val">£14.2B</span><div class="callout-desc">UK warehousing and 3PL technology market value in 2024, with 22.4% CAGR projected to 2033.</div></div>
+        <div class="callout"><span class="callout-val">50,000</span><div class="callout-desc">Active UK industrial units  the target serviceable market for InventoryVisionHub's SaaS platform.</div></div>
+        <div class="callout"><span class="callout-val">45%</span><div class="callout-desc">of UK warehouse capacity concentrated in the Midlands Golden Triangle  InventoryVisionHub's Phase 1 launch territory.</div></div>
+      </div>
+      <div class="cards-grid cards-2" style="margin-bottom:40px">
+        <div class="chart-wrap">
+          <div class="chart-title">UK Warehouse Capacity by Region</div>
+          <div class="chart-sub">% of total high-turnover UK warehouse floor space</div>
+          <div class="chart-canvas-wrap"><canvas id="sectorChart"></canvas></div>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-title">Serviceable Market  InventoryVisionHub Target</div>
+          <div class="chart-sub">Year 1 pilot sites vs total UK AI-adopting logistics</div>
+          <div class="chart-canvas-wrap"><canvas id="marketSizeChart"></canvas></div>
+        </div>
+      </div>
+      <div class="highlight-box">
+        <h3>The Structural Opportunity</h3>
+        <p style="margin-bottom:12px">72% of effective AI and automation adoption currently occurs in Big Tier logistics firms with dedicated R&D budgets. Mid-market 3PLs are chronically underserved  they face the same rising labour costs, business rates, and accuracy pressures as Amazon, but without £1M+ engineering resources.</p>
+        <p>InventoryVisionHub's Phase 1 target: 125–150 facility sites across the Midlands Golden Triangle and London Gateway  representing 1% of the high-risk mid-market segment where the financial return on spatial optimisation is highest.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ PAGE: COMPETITION ════════════════ -->
+  <div class="page" id="page-competition">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">Competitive Landscape</div>
+        <h2>How InventoryVisionHub compares</h2>
+        <p>Enterprise robotics, vision tracking platforms, and WMS tools each solve part of the problem. Only InventoryVisionHub unifies all three into a modular, UK mid-market SaaS solution.</p>
+      </div>
+      <div class="table-wrap" style="margin-bottom:44px">
+        <table class="comp-table">
+          <thead><tr><th>Capability</th><th>Dexory (Robots)</th><th>Vimaan (Vision)</th><th>WMS Systems</th><th>Manual Audits</th><th>InventoryVisionHub</th></tr></thead>
+          <tbody>
+            <tr><td>Ambient Visual Verification</td><td class="check">✓ Robot-based</td><td class="partial">⚡ Limited</td><td class="cross">✗</td><td class="cross">✗</td><td class="check">✓ Passive MHE Vision</td></tr>
+            <tr><td>Warehouse State Interpretation</td><td class="partial">⚡ Digital Twin</td><td class="cross">✗ Event only</td><td class="cross">✗</td><td class="cross">✗</td><td class="check">✓ Proprietary WVO</td></tr>
+            <tr><td>UK-Specific Operational Benchmarks</td><td class="cross">✗ Global</td><td class="cross">✗</td><td class="cross">✗</td><td class="partial">⚡ Limited</td><td class="check">✓ UK 3PL trained</td></tr>
+            <tr><td>Discrepancy Delta Diagnostics</td><td class="partial">⚡ Limited</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td><td class="check">✓ Core feature</td></tr>
+            <tr><td>Institutional Knowledge (Spatial DNA)</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td><td class="check">✓ Unique</td></tr>
+            <tr><td>Community Benchmarking (C-WIN)</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td><td class="cross">✗</td><td class="check">✓ Federated learning</td></tr>
+            <tr><td>Target Market</td><td>Global Enterprise</td><td>General Logistics</td><td>Broad</td><td>All</td><td class="check" style="color:var(--yellow)">UK Mid-Market 3PL</td></tr>
+            <tr><td>Pricing Model</td><td>£500K+ CAPEX</td><td>Subscription</td><td>Platform Fee</td><td>Labour cost</td><td class="check" style="color:var(--yellow)">£100–400/mo SaaS</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cards-grid cards-2" style="margin-bottom:40px">
+        <div class="chart-wrap">
+          <div class="chart-title">Total Cost of Ownership  Annual</div>
+          <div class="chart-sub">Approximate annual cost comparison across solutions</div>
+          <div class="chart-canvas-wrap"><canvas id="pricingChart"></canvas></div>
+        </div>
+        <div style="background:var(--bg-card);border:1px solid var(--yellow-border);border-radius:var(--r);padding:26px">
+          <div class="chart-title" style="color:var(--yellow);margin-bottom:16px">Why Competitors Cannot Replicate InventoryVisionHub</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="padding:12px;background:var(--yellow-dim);border:1px solid var(--yellow-border);border-radius:9px"><div style="font-size:.82rem;font-weight:600;color:var(--text-primary);margin-bottom:3px">🧬 UK-Trained Spatial Models</div><div style="font-size:.76rem;color:var(--text-muted)">Trained on British HSE racking standards and UK-specific SKU profiles  global competitors use generic international datasets.</div></div>
+            <div style="padding:12px;background:var(--yellow-dim);border:1px solid var(--yellow-border);border-radius:9px"><div style="font-size:.82rem;font-weight:600;color:var(--text-primary);margin-bottom:3px">🔗 Closed-Loop Floor-to-System Engine</div><div style="font-size:.76rem;color:var(--text-muted)">Hardware companies see video. WMS sees records. InventoryVisionHub unifies both through DDD  a technical bridge competitors haven't built.</div></div>
+            <div style="padding:12px;background:var(--yellow-dim);border:1px solid var(--yellow-border);border-radius:9px"><div style="font-size:.82rem;font-weight:600;color:var(--text-primary);margin-bottom:3px">🌐 C-WIN Network Effect</div><div style="font-size:.76rem;color:var(--text-muted)">Federated learning across UK warehouse sites creates collective intelligence  impossible for new entrants to replicate without years of data.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ PAGE: PRODUCT/ROADMAP ════════════════ -->
+  <div class="page" id="page-product">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">Growth Roadmap</div>
+        <h2>Phase-wise expansion  from Midlands to global</h2>
+        <p>A phased regional rollout designed to build defensible proprietary intelligence with UK-specific data before scaling internationally.</p>
+      </div>
+      <div class="timeline" style="max-width:820px;margin-bottom:44px">
+        <div class="tl-item">
+          <div class="tl-date">Year 1  2026</div>
+          <div class="tl-line"><div class="tl-dot"></div></div>
+          <div class="tl-content">
+            <h4>Soft Launch  Midlands Golden Triangle</h4>
+            <p>5–10 independent 3PL pilots. WVO engine validation. DDD model calibration using UK-specific warehouse datasets. Target: 75 active users by Month 12. Break-even milestone. Revenue: £100,500.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-date">Year 2  2027</div>
+          <div class="tl-line"><div class="tl-dot"></div></div>
+          <div class="tl-content">
+            <h4>Full UK Launch  50–100 Locations</h4>
+            <p>Manchester, Birmingham, Leeds expansion. WMS plug-and-play integrations. Team grows to 4–6 employees. C-WIN federated benchmarking launched. Revenue: £453,300.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-date">Year 3  2028</div>
+          <div class="tl-line"><div class="tl-dot"></div></div>
+          <div class="tl-content">
+            <h4>National Scale &amp; Early International Pilots</h4>
+            <p>200+ UK logistics firms. USA, Germany, Netherlands early pilots. API licensing model. C-WIN scaled nationally. Revenue: £919,800. Team: 8–12 employees.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-date">Years 4–5</div>
+          <div class="tl-line"><div class="tl-dot"></div></div>
+          <div class="tl-content">
+            <h4>International Scaling  500+ Operational Teams</h4>
+            <p>Full global expansion. North American logistics market entry. Framework-agnostic architecture maps to global supply chain standards. 20+ UK-based high-value jobs created.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-eyebrow">Pricing Tiers</div>
+        <h2>SaaS subscriptions built for UK mid-market</h2>
+        <p>Tiered accessibility from basic zone tracking to full enterprise Passive Audit  designed to scale alongside your facility's storage volume.</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div class="price-name">Starter</div>
+          <div class="price-desc">Independent 3PLs & boutique fulfilment hubs</div>
+          <div class="price-amount"><span class="price-currency">£</span><span class="price-val">100</span><span class="price-period">/month</span></div>
+          <ul class="price-features">
+            <li>Basic zone-occupancy tracking</li>
+            <li>Spatial DNA visualisation (1 category type)</li>
+            <li>Framework-agnostic camera mapping</li>
+            <li>Monthly audit reports</li>
+            <li>Standard WMS data export</li>
+          </ul>
+          <button class="price-btn secondary" onclick="showPage('contact',null)">Start Free Pilot</button>
+        </div>
+        <div class="price-card featured">
+          <div class="price-badge">MOST POPULAR</div>
+          <div class="price-name">Professional</div>
+          <div class="price-desc">Mid-market logistics groups & regional distribution hubs</div>
+          <div class="price-amount"><span class="price-currency">£</span><span class="price-val">300</span><span class="price-period">/month</span></div>
+          <ul class="price-features">
+            <li>Full Discrepancy Delta Diagnostics (DDD)</li>
+            <li>Signal-to-Action Auto-Synthesis</li>
+            <li>WMS/ERP integrations included</li>
+            <li>Multi-category Spatial DNA (totes + pallets)</li>
+            <li>Real-time DDD alert dashboard</li>
+            <li>Institutional Memory protection</li>
+          </ul>
+          <button class="price-btn primary" onclick="showPage('contact',null)">Start Free Pilot</button>
+        </div>
+        <div class="price-card">
+          <div class="price-name">Enterprise</div>
+          <div class="price-desc">Global logistics groups & multi-site fulfilment franchises</div>
+          <div class="price-amount"><span class="price-currency">£</span><span class="price-val">400</span><span class="price-period">/month</span></div>
+          <ul class="price-features">
+            <li>Full Passive-to-Audit Pipeline</li>
+            <li>Material Handling Vision Units included</li>
+            <li>C-WIN benchmarking access</li>
+            <li>Dedicated SpatialOps Success Manager</li>
+            <li>Annual Spatial DNA Audit (£400 value)</li>
+            <li>Priority HSE compliance reporting</li>
+          </ul>
+          <button class="price-btn secondary" onclick="showPage('contact',null)">Book Enterprise Demo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ PAGE: FINANCIALS ════════════════ -->
+  <div class="page" id="page-financials">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">Financial Plan</div>
+        <h2>3-year financial projections</h2>
+        <p>Lean, milestone-driven allocation focused on MVP delivery and early revenue readiness. Initial capital: £50,000. Break-even targeted by end of Year 1.</p>
+      </div>
+      <div class="metrics-bar fin-metrics" style="margin-bottom:36px">
+        <div class="metric fin-metric"><span class="metric-val">£100.5K</span><span class="metric-label">Year 1 Revenue</span><span class="metric-delta">75 active clients</span></div>
+        <div class="metric fin-metric"><span class="metric-val">£453.3K</span><span class="metric-label">Year 2 Revenue</span><span class="metric-delta">+351% growth</span></div>
+        <div class="metric fin-metric"><span class="metric-val">£919.8K</span><span class="metric-label">Year 3 Revenue</span><span class="metric-delta">+103% growth</span></div>
+        <div class="metric fin-metric"><span class="metric-val">30.9%</span><span class="metric-label">Year 3 Net Margin</span><span class="metric-delta">£284,195 net profit</span></div>
+      </div>
+      <div class="cards-grid cards-2 fin-charts" style="margin-bottom:36px">
+        <div class="chart-wrap">
+          <div class="chart-title">Revenue, Gross Profit & Net Profit (£)</div>
+          <div class="chart-sub">3-year financial performance projection</div>
+          <div class="chart-canvas-wrap"><canvas id="revChart"></canvas></div>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-title">Active Customer Growth</div>
+          <div class="chart-sub">Cumulative active facilities (Month 4 → Year 3)</div>
+          <div class="chart-canvas-wrap"><canvas id="custChart"></canvas></div>
+        </div>
+      </div>
+      <div class="section-header"><h2>Profit & Loss Summary</h2></div>
+      <div class="table-wrap" style="margin-bottom:36px">
+        <table class="fin-table">
+          <thead><tr><th>Line Item</th><th>Year 1</th><th>Year 2</th><th>Year 3</th></tr></thead>
+          <tbody>
+            <tr><td>Starter Plan Revenue</td><td>£13,400</td><td>£51,600</td><td>£105,600</td></tr>
+            <tr><td>Professional Plan Revenue</td><td>£40,200</td><td>£154,800</td><td>£316,800</td></tr>
+            <tr><td>Enterprise Plan Revenue</td><td>£26,800</td><td>£103,200</td><td>£211,200</td></tr>
+            <tr><td>Setup Fees & Services</td><td>£20,100</td><td>£143,700</td><td>£286,200</td></tr>
+            <tr><td><strong>Total Revenue</strong></td><td><strong>£100,500</strong></td><td><strong>£453,300</strong></td><td><strong>£919,800</strong></td></tr>
+            <tr><td>Direct Cost of Sale</td><td class="fin-neg">(£15,075)</td><td class="fin-neg">(£63,462)</td><td class="fin-neg">(£121,874)</td></tr>
+            <tr><td>Direct Payroll</td><td class="fin-neg">(£43,900)</td><td class="fin-neg">(£173,500)</td><td class="fin-neg">(£355,200)</td></tr>
+            <tr><td><strong>Gross Profit</strong></td><td class="fin-pos"><strong>£41,525</strong></td><td class="fin-pos"><strong>£216,338</strong></td><td class="fin-pos"><strong>£442,727</strong></td></tr>
+            <tr><td>Total Operating Expenses</td><td class="fin-neg">(£18,900)</td><td class="fin-neg">(£45,800)</td><td class="fin-neg">(£63,800)</td></tr>
+            <tr><td>Tax on Profit</td><td class="fin-neg">(£9,606)</td><td class="fin-neg">(£42,634)</td><td class="fin-neg">(£94,732)</td></tr>
+            <tr><td><strong>Net Profit</strong></td><td class="fin-pos"><strong>£13,019</strong></td><td class="fin-pos"><strong>£127,903</strong></td><td class="fin-pos"><strong>£284,195</strong></td></tr>
+            <tr><td>Net Profit Margin</td><td>12.95%</td><td>28.22%</td><td><strong>30.90%</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="highlight-box">
+        <h3>Startup Budget  £50,000</h3>
+        <p style="margin-bottom:12px">Lean, milestone-driven allocation: Product Development &amp; Technology (£18,000 · 36%) · Freelance &amp; Technical Support (£12,000 · 24%) · Marketing &amp; Pilot Acquisition (£7,000 · 14%) · Vision Units &amp; Pilot Deployments (£6,000 · 12%) · Compliance, Legal &amp; IP (£5,000 · 10%) · Contingency (£2,000 · 4%).</p>
+        <p>Return on Equity Year 1: 20.66% → Year 3: 59.82%. Cash at end of Year 3: £458,317. Net Assets Growth Year 2: 202.96%.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ PAGE: TEAM ════════════════ -->
+  <div class="page" id="page-team">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">About the Founder</div>
+        <h2>Sai Charan  Founder &amp; CEO</h2>
+        <p>A unique combination of advanced data analytics expertise and hands-on Amazon UK operational authority  the exact blend required to bridge computer vision technology with real-world warehouse management challenges.</p>
+      </div>
+      <div class="cards-grid cards-2" style="margin-bottom:44px">
+        <div class="team-card">
+          <div class="team-avatar">SC</div>
+          <div class="team-name">Sai Charan</div>
+          <div class="team-role">Founder & CEO · CTO / Lead Developer</div>
+          <p class="team-bio">Sai holds an MBA in Data Analytics and has firsthand operational authority as a former Fulfillment Associate at Amazon UK  with direct exposure to ICQA (Inventory Control Quality Assurance) audits, stow/receive programs, and high-volume sortation tasks across multiple UK fulfilment sites.</p>
+          <p class="team-bio" style="margin-top:8px">His chain-of-thought prompting architecture for AI Tote Counter achieved 69% exact accuracy in initial live warehouse testing  the foundation of the DDD engine. He leads technical direction, WVO development, Discrepancy Delta Diagnostics architecture, and customer relations.</p>
+          <div class="team-tags">
+            <div class="team-tag">MBA · Data Analytics</div>
+            <div class="team-tag">Amazon UK Alumni</div>
+            <div class="team-tag">Python · SQL · AI APIs</div>
+            <div class="team-tag">Computer Vision</div>
+            <div class="team-tag">ICQA Experience</div>
+            <div class="team-tag">Groq · Llama · FastAPI</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div style="background:var(--bg-card);border:1px solid var(--yellow-border);border-radius:var(--r);padding:22px">
+            <div style="font-size:.78rem;font-weight:600;color:var(--yellow);font-family:var(--font-mono);margin-bottom:10px">FOUNDER-MARKET FIT</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:flex-start;gap:10px;font-size:.84rem;color:var(--text-secondary)"><span style="color:var(--yellow);font-weight:700;flex-shrink:0">✓</span><span><strong style="color:var(--text-primary)">Direct domain experience:</strong> Operating at the intersection of technical analytics and high-turnover warehouse management  not a generalist software developer.</span></div>
+              <div style="display:flex;align-items:flex-start;gap:10px;font-size:.84rem;color:var(--text-secondary)"><span style="color:var(--yellow);font-weight:700;flex-shrink:0">✓</span><span><strong style="color:var(--text-primary)">Evidence-based strategy:</strong> Direct exposure to financial consequences of inventory failure through Amazon UK ICQA role  understands "manual-scan fatigue" personally.</span></div>
+              <div style="display:flex;align-items:flex-start;gap:10px;font-size:.84rem;color:var(--text-secondary)"><span style="color:var(--yellow);font-weight:700;flex-shrink:0">✓</span><span><strong style="color:var(--text-primary)">Technical &amp; domain moat:</strong> Covering every layer required to build the proprietary Passive-to-Audit Operating System  no team dependency in early stage.</span></div>
+            </div>
+          </div>
+          <div style="background:var(--yellow-dim);border:1px solid var(--yellow-border);border-radius:var(--r);padding:22px">
+            <div style="font-size:.78rem;font-weight:600;color:var(--yellow);font-family:var(--font-mono);margin-bottom:8px">AI TOTE COUNTER  PROTOTYPE</div>
+            <div style="font-size:.84rem;color:var(--text-secondary);line-height:1.7">Sai's AI Tote Counter prototype achieved <strong style="color:var(--yellow)">69% exact accuracy</strong> in initial live warehouse testing using Llama-based vision models via Groq APIs  significantly outperforming traditional manual cycle-count speeds and laying the foundation for the DDD engine.</div>
+          </div>
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:22px">
+            <div style="font-size:.78rem;font-weight:600;color:var(--text-muted);font-family:var(--font-mono);margin-bottom:10px">UK MARKET UNDERSTANDING</div>
+            <p class="team-bio">Based in the UK logistics and technology hubs, Sai has designed the platform specifically for the productivity needs and fiscal pressures of the British warehousing market  including Net Zero logistics compliance requirements and evolving HSE safety frameworks that global competitors often overlook.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header"><h2>Phase-wise UK Job Creation Plan</h2></div>
+      <div class="table-wrap">
+        <table class="comp-table">
+          <thead><tr><th>Year</th><th>Role</th><th>Key Responsibilities</th><th>Rationale</th></tr></thead>
+          <tbody>
+            <tr><td>Year 1</td><td>Software Engineer (Full-Stack)</td><td>Core platform build, Spatial State Interpretation, WMS/ERP API bridges</td><td>Build MVP and stabilise initial Passive-to-Audit SaaS integrations</td></tr>
+            <tr><td>Year 2</td><td>Senior Data Scientist</td><td>Refining WVO accuracy, DDD algorithms, computer vision modelling</td><td>Improve high-precision forensics and automated spatial logic cloning</td></tr>
+            <tr><td>Year 2</td><td>SpatialOps Success Lead</td><td>Managing onboarding, Spatial DNA Audits, ongoing logistics hub support</td><td>Ensure system reliability and institutional margin protection</td></tr>
+            <tr><td>Year 3</td><td>Platform Integration Engineers (×2)</td><td>Scaling cross-platform API connectivity for regional expansion</td><td>Support UK-wide deployment and early international pilots</td></tr>
+            <tr><td>Years 4–5</td><td>Senior Technical Lead (AI Research)</td><td>Advanced SpatialOps research, margin-equity optimisation, global automation</td><td>Maintain technical moat and platform maturity for global markets</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ PAGE: RISK ════════════════ -->
+  <div class="page" id="page-risk">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">Risk & Legal</div>
+        <h2>Risk mitigation &amp; legal compliance framework</h2>
+        <p>InventoryVisionHub is designed to align with the UK's "Pro-innovation approach to AI regulation"  prioritising safety, transparency, accountability, and UK GDPR compliance from day one.</p>
+      </div>
+      <div style="background:var(--bg-card);border:1px solid var(--yellow-border);border-radius:var(--r-lg);padding:32px;margin-bottom:36px">
+        <h3 style="color:var(--yellow);margin-bottom:16px">Legal Compliance Framework</h3>
+        <div class="cards-grid cards-3">
+          <div style="text-align:center;padding:16px">
+            <div style="font-size:1.5rem;margin-bottom:8px">🛡️</div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">UK GDPR Compliant</div>
+            <div style="font-size:.78rem;color:var(--text-muted)">Privacy-by-design principles. Operational imagery processed under ICO guidance. Data never shared with third parties.</div>
+          </div>
+          <div style="text-align:center;padding:16px">
+            <div style="font-size:1.5rem;margin-bottom:8px">⚖️</div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">UK AI Framework</div>
+            <div style="font-size:.78rem;color:var(--text-muted)">Aligned with DSIT's pro-innovation AI principles: Safety, Transparency, Fairness, Accountability, and Contestability.</div>
+          </div>
+          <div style="text-align:center;padding:16px">
+            <div style="font-size:1.5rem;margin-bottom:8px">🏭</div>
+            <div style="font-size:.88rem;font-weight:600;color:var(--text-primary);margin-bottom:4px">HSE Compliance</div>
+            <div style="font-size:.78rem;color:var(--text-muted)">Audit-ready inventory compliance reporting. DDD engine prevents "hallucinated" counts before HSE safety failures occur.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header"><h2>Risk Mitigation Matrix</h2></div>
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;padding-bottom:10px;border-bottom:1px solid var(--yellow-border);margin-bottom:10px">
+          <div style="font-family:var(--font-mono);font-size:.6rem;color:var(--yellow);letter-spacing:.12em;text-transform:uppercase">Risk Category</div>
+          <div style="font-family:var(--font-mono);font-size:.6rem;color:var(--yellow);letter-spacing:.12em;text-transform:uppercase">Likelihood</div>
+          <div style="font-family:var(--font-mono);font-size:.6rem;color:var(--yellow);letter-spacing:.12em;text-transform:uppercase">Mitigation</div>
+        </div>
+        <div class="risk-row"><div class="risk-cat">Logic Accuracy (AI Hallucination)</div><div class="risk-impact"><span class="risk-pill risk-med">MEDIUM</span></div><div style="font-size:.82rem;color:var(--text-muted)">DDD real-time error detection. Human-in-the-loop for high-value exceptions. UK-specific model retraining.</div></div>
+        <div class="risk-row"><div class="risk-cat">Budget Sensitivity (UK 3PL price pressure)</div><div class="risk-impact"><span class="risk-pill risk-high">HIGH</span></div><div style="font-size:.82rem;color:var(--text-muted)">Tiered SaaS from £100. Measurable ROI emphasis. Lean Year 1 overhead. Innovate UK grant pursuit.</div></div>
+        <div class="risk-row"><div class="risk-cat">Institutional Adoption Resistance</div><div class="risk-impact"><span class="risk-pill risk-med">MEDIUM</span></div><div style="font-size:.82rem;color:var(--text-muted)">Low-friction UI. Pre-configured zone packs. Messaging focused on Spatial Equity and knowledge protection.</div></div>
+        <div class="risk-row"><div class="risk-cat">Competition Replication (Dexory etc.)</div><div class="risk-impact"><span class="risk-pill risk-med">MEDIUM</span></div><div style="font-size:.82rem;color:var(--text-muted)">UK-specific racking specialisation. C-WIN community benchmarking. Faster software-only iteration cycles.</div></div>
+        <div class="risk-row"><div class="risk-cat">Founder Key-Person Dependency</div><div class="risk-impact"><span class="risk-pill risk-med">MEDIUM</span></div><div style="font-size:.82rem;color:var(--text-muted)">Year 2 Senior Data Scientist hire. Early SOP documentation. Customer success infrastructure built in Year 1.</div></div>
+        <div class="risk-row"><div class="risk-cat">Cybersecurity & Data Protection</div><div class="risk-impact"><span class="risk-pill risk-low">LOW–MED</span></div><div style="font-size:.82rem;color:var(--text-muted)">End-to-end encryption. Localised image processing nodes. UK Cyber Essentials Plus standard compliance.</div></div>
+        <div class="risk-row"><div class="risk-cat">Regulatory AI Governance Changes</div><div class="risk-impact"><span class="risk-pill risk-med">MEDIUM</span></div><div style="font-size:.82rem;color:var(--text-muted)">Privacy-by-design and ethics-by-design from day one. Anonymised C-WIN data. Periodic AI safety audits.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer-advanced page-footer-block" style="display:block!important">
+    <div class="footer-top">
+      <div class="footer-col footer-col-brand">
+        <div class="footer-brand-logo">
+          <div class="footer-brand-icon">IV</div>
+          <div class="footer-brand-title">Inventory<span>VisionHub</span></div>
+        </div>
+        <p>AI-powered SpatialOps intelligence platform for UK warehousing and 3PL operators. Bridging the Visibility Gap through computer vision, Discrepancy Delta Diagnostics, and Spatial DNA preservation.</p>
+        <div class="footer-badges">
+          <div class="footer-badge">UK 3PL</div>
+          <div class="footer-badge">SpatialOps</div>
+          <div class="footer-badge">AI Vision</div>
+          <div class="footer-badge">Prototype 2026</div>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Platform</h5>
+        <ul>
+          <li><button onclick="showPage('solution',null)">How It Works</button></li>
+          <li><button onclick="showPage('example',null)">Platform Preview</button></li>
+          <li><button onclick="showPage('demo',null)">Try the Demo</button></li>
+          <li><button onclick="showPage('product',null)">Pricing & Plans</button></li>
+          <li><button onclick="showPage('competition',null)">How We Compare</button></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>About</h5>
+        <ul>
+          <li><button onclick="showPage('problem',null)">The Problem</button></li>
+          <li><button onclick="showPage('market',null)">Market Context</button></li>
+          <li><button onclick="showPage('team',null)">Sai Charan</button></li>
+          <li><button onclick="showPage('financials',null)">Financial Plan</button></li>
+          <li><button onclick="showPage('risk',null)">Risk Approach</button></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Contact</h5>
+        <div class="footer-contact-item">
+          <div class="footer-contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+          <div><div class="footer-contact-label">Email</div><div class="footer-contact-text">inventoryvisionhub@outlook.com</div></div>
+        </div>
+        <div class="footer-contact-item">
+          <div class="footer-contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0116 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <div><div class="footer-contact-label">Launch Territory</div><div class="footer-contact-text">Midlands Golden Triangle<br>United Kingdom</div></div>
+        </div>
+        <div class="footer-contact-item">
+          <div class="footer-contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+          <div><div class="footer-contact-label">Pricing</div><div class="footer-contact-text">£100/month · Starter<br>Free during prototype stage</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-divider"></div>
+    <div class="footer-bottom">
+      <div class="footer-bottom-left">
+        <span class="footer-live-dot"></span>
+        © 2026 INVENTORYVISIONHUB · SPATIALOPS INTELLIGENCE · SAI CHARAN · UK MID-MARKET 3PL
+      </div>
+      <div class="footer-bottom-links">
+        <a onclick="showPage('solution',null)">How It Works</a>
+        <a onclick="showPage('example',null)">Preview</a>
+        <a onclick="showPage('faq',null)">FAQ</a>
+        <a onclick="showPage('contact',null)">Feedback</a>
+      </div>
+    </div>
+  </footer>
+
+</div><!-- /main -->
+
+<!-- CHAT -->
+<button class="ai-chat-btn" onclick="toggleChat()">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+</button>
+<div class="ai-chat-panel" id="chatPanel">
+  <div class="ai-chat-header">
+    <div class="live-dot"></div>
+    <h4>Ask about InventoryVisionHub</h4>
+    <button class="ai-chat-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="ai-chat-msgs" id="chatMsgs">
+    <div class="chat-msg bot">Hi! I can answer questions about InventoryVisionHub  how it works, what it costs, how DDD works, and whether it suits your warehouse. What would you like to know?</div>
+  </div>
+  <div class="ai-chat-quick">
+    <button class="quick-btn" onclick="quickAsk('What does InventoryVisionHub do?','what')">What does it do?</button>
+    <button class="quick-btn" onclick="quickAsk('What is DDD?','ddd')">What is DDD?</button>
+    <button class="quick-btn" onclick="quickAsk('How much does it cost?','cost')">Pricing</button>
+    <button class="quick-btn" onclick="quickAsk('What is Spatial DNA?','dna')">Spatial DNA</button>
+    <button class="quick-btn" onclick="quickAsk('How does it differ from Dexory?','dexory')">vs Dexory</button>
+    <button class="quick-btn" onclick="quickAsk('Is it free to try?','free')">Is it free?</button>
+    <button class="quick-btn" onclick="quickAsk('Who is the founder?','founder')">Founder</button>
+  </div>
+  <div class="ai-chat-input">
+    <input type="text" id="chatInput" placeholder="Ask anything about SpatialOps..." onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button class="ai-chat-send" onclick="sendChat()">Send</button>
+  </div>
+</div>
+
+<div id="toastStack"></div>
+
+<script>
+// ══════ PAGE ROUTING ══════
+const pageLabels = {
+  home:'Overview', problem:'The Problem', solution:'How It Works',
+  example:'Platform Preview', demo:'Try the Demo', faq:'FAQ', contact:'Share Feedback',
+  market:'Market Context', competition:'How We Compare',
+  product:'Growth Roadmap', financials:'Financial Plan',
+  team:'About the Founder', risk:'Risk Approach'
+};
+
+function showPage(id, navBtn) {
+  try {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const target = document.getElementById('page-'+id);
+    if(!target) return;
+    target.classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if(navBtn) {
+      navBtn.classList.add('active');
+    } else {
+      document.querySelectorAll('.nav-item').forEach(n => {
+        if(n.getAttribute('onclick') && n.getAttribute('onclick').includes("'"+id+"'")) n.classList.add('active');
+      });
+    }
+    const titleEl = document.getElementById('topbarTitle');
+    if(titleEl) titleEl.textContent = pageLabels[id] || 'InventoryVisionHub';
+    try { document.querySelector('.main').scrollTop = 0; } catch(e){}
+    window.scrollTo(0,0);
+    initPageCharts(id);
+    document.querySelectorAll('.mob-nav-item').forEach(n => n.classList.remove('active'));
+    const mobItem = document.getElementById('mobnav-'+id);
+    if(mobItem) mobItem.classList.add('active');
+  } catch(err) {
+    console.warn('showPage error:', err);
+  }
+}
+
+// ══════ CHART INIT ══════
+const inited = {};
+function initPageCharts(page) {
+  if(inited[page]) return;
+  inited[page] = true;
+  if(typeof Chart === 'undefined') return;
+  const yellow='#F5C842', gold='#D4A820', dim='rgba(245,200,66,0.2)',
+        green='#22C55E', warn='#F59E0B', danger='#EF4444', muted='#7A6E5A';
+  try {
+
+  if(page==='problem') {
+    const causeEl = document.getElementById('causeChart');
+    const wtpEl = document.getElementById('wtpChart');
+    if(causeEl) new Chart(causeEl,{
+      type:'bar',
+      data:{labels:['Manual entry errors','Misplaced stock','Ghost inventory','Unrecorded moves','Receiving friction'],
+            datasets:[{label:'% of drift causes',data:[35,40,25,20,18],backgroundColor:[yellow+'cc',gold+'cc',dim+'aa',warn+'88',muted+'66'],borderRadius:6}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+               scales:{x:{ticks:{color:muted,font:{size:10}},grid:{color:'rgba(245,200,66,0.05)'}},y:{ticks:{color:muted,callback:v=>v+'%'},grid:{color:'rgba(245,200,66,0.05)'}}}}
+    });
+    if(wtpEl) new Chart(wtpEl,{
+      type:'bar',
+      data:{labels:['£50–150/mo','£150–500/mo','£500–2K/mo','£2K–5K/mo'],
+            datasets:[{label:'% of directors',data:[18,34,30,48],backgroundColor:[dim,yellow+'88',gold+'99',yellow+'cc'],borderRadius:6}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+               scales:{x:{ticks:{color:muted,font:{size:10}}},y:{ticks:{color:muted,callback:v=>v+'%'}}}}
+    });
+  }
+
+  if(page==='market') {
+    const sectorEl = document.getElementById('sectorChart');
+    const mktEl = document.getElementById('marketSizeChart');
+    if(sectorEl) new Chart(sectorEl,{
+      type:'bar',
+      data:{labels:['Midlands','London/SE','North West','Yorkshire','East Midlands','Scotland','Wales'],
+            datasets:[{label:'% of UK warehouse capacity',data:[45,18,14,11,8,3,1],backgroundColor:[yellow,gold,yellow+'cc',dim+'aa',warn+'66',muted+'55',muted+'33'],borderRadius:6}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+               scales:{x:{ticks:{color:muted,font:{size:10}}},y:{ticks:{color:muted,callback:v=>v+'%'}}}}
+    });
+    if(mktEl) new Chart(mktEl,{
+      type:'doughnut',
+      data:{labels:['IVH Year 1 target (0.8%)','Remaining AI-adopting 3PLs'],
+            datasets:[{data:[125,14875],backgroundColor:[yellow,dim],borderWidth:0}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#C4B99A',font:{size:11}}}},cutout:'65%'}
+    });
+  }
+
+  if(page==='competition') {
+    const pricingEl = document.getElementById('pricingChart');
+    if(pricingEl) new Chart(pricingEl,{
+      type:'bar',
+      data:{labels:['WMS Software','IVH Starter','IVH Professional','IVH Enterprise','Vision Tracking','Robotics (Dexory)'],
+            datasets:[{label:'Annual cost (£)',data:[3600,1200,3600,4800,36000,600000],backgroundColor:[muted+'44',yellow,gold,yellow+'88',warn+'66',danger+'44'],borderRadius:6}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+               scales:{x:{ticks:{color:muted,font:{size:9}}},y:{ticks:{color:muted,callback:v=>'£'+v.toLocaleString()}}}}
+    });
+  }
+
+  if(page==='financials') {
+    const revEl = document.getElementById('revChart');
+    const custEl = document.getElementById('custChart');
+    if(revEl) new Chart(revEl,{
+      type:'bar',
+      data:{labels:['Year 1','Year 2','Year 3'],
+            datasets:[
+              {label:'Revenue (£)',data:[100500,453300,919800],backgroundColor:yellow+'cc',borderRadius:6},
+              {label:'Gross Profit (£)',data:[41525,216338,442727],backgroundColor:gold+'aa',borderRadius:6},
+              {label:'Net Profit (£)',data:[13019,127903,284195],backgroundColor:green+'66',borderRadius:6}
+            ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#C4B99A',font:{size:10}}}},
+               scales:{x:{ticks:{color:muted}},y:{ticks:{color:muted,callback:v=>'£'+v.toLocaleString()}}}}
+    });
+    if(custEl) new Chart(custEl,{
+      type:'line',
+      data:{labels:['M4','M6','M8','M10','M12','Y2 Q1','Y2 Q2','Y2 Q3','Y2 Q4','Y3'],
+            datasets:[{label:'Active clients',data:[5,15,35,60,75,100,140,190,270,400],
+              borderColor:yellow,backgroundColor:dim,fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:yellow}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+               scales:{x:{ticks:{color:muted,font:{size:9}}},y:{ticks:{color:muted}}}}
+    });
+  }
+  } catch(chartErr) { console.warn('Chart init error:', chartErr); }
+}
+
+// ══════ FAQ ══════
+function toggleFaq(btn) {
+  const answer = btn.nextElementSibling;
+  const isOpen = answer.classList.contains('open');
+  document.querySelectorAll('.faq-answer').forEach(a => a.classList.remove('open'));
+  document.querySelectorAll('.faq-question').forEach(b => b.classList.remove('open'));
+  if(!isOpen) { answer.classList.add('open'); btn.classList.add('open'); }
+}
+
+// ══════ DEMO ══════
+const spatialData = {
+  threedpl:{bars:[88,82,91,79],score:85,tags:['Spatial drift detected','Pick error pattern','Bay velocity spike','DDD alert active'],tagClasses:['pill-warn','pill-warn','pill-gold','pill-gold'],
+    timeline:[
+      {t:'09:15',e:'Passive audit baseline recorded  WVO maps 847 pallet locations across 12 bays',ok:true},
+      {t:'11:30',e:'High-velocity picking detected in Bay 7-C  34 tote movements above baseline rate',ok:true},
+      {t:'13:45',e:'DDD flags spatial drift  WMS: 340 totes vs Visual: 290. Delta: -50 units',ok:false},
+      {t:'14:47',e:'Auto-remediation pathway issued  floor supervisor alerted, alternative stock in Bay 5-A',ok:true},
+      {t:'15:12',e:'Discrepancy resolved  WMS synced, Spatial DNA updated with peak-surge pattern #847',ok:true}
+    ],
+    summary:'Your mid-market 3PL is showing typical peak-velocity drift patterns in high-turnover tote zones. DDD identified a 50-unit spatial delta in Bay 7-C caused by unrecorded outbound movements during a surge shift. The platform automatically located alternative stock and issued a remediation pathway within 2 minutes  preventing what would have been a shipping error affecting an estimated £950 customer order.',
+    dna:'Fingerprint this peak-velocity tote drift pattern as Spatial DNA Pattern #847. Configure automatic DDD heightened monitoring for Bay 6–9 during periods where outbound velocity exceeds 3× baseline  the historical trigger for this class of drift in UK fulfilment environments.'
+  },
+  ecomm:{bars:[92,88,86,84],score:90,tags:['High pick accuracy','WVO coverage strong','DDD nominal','Spatial Equity high'],tagClasses:['pill-green','pill-green','pill-green','pill-gold'],
+    timeline:[
+      {t:'08:00',e:'Shift start  WVO engine baseline capture complete across 28 SKU categories',ok:true},
+      {t:'10:15',e:'Aisle 3: Empty-but-assigned slots detected  12 locations marked occupied in WMS, visually empty',ok:false},
+      {t:'11:00',e:'DDD root cause: last-shift unrecorded transfer moved stock to overflow zone without WMS update',ok:false},
+      {t:'11:05',e:'Auto-fix triggered  WMS slots released, overflow zone inventoried, 98.6% accuracy restored',ok:true},
+      {t:'14:30',e:'Passive audit complete  98.6% physical-digital alignment across all 28 categories',ok:true}
+    ],
+    summary:'Your ecommerce fulfilment centre shows strong spatial accuracy (90%) with excellent WVO coverage across mixed SKU categories. DDD identified 12 empty-but-assigned slots from an unrecorded transfer event  a common occurrence in high-velocity ecommerce environments. Auto-remediation resolved the issue within 5 minutes. Estimated capacity recovered: 12 storage slots (approx. £2,100 in realised space value at £175/slot).',
+    dna:'Log this empty-but-assigned pattern to Spatial DNA as a peak transfer risk. Configure DDD to heighten sensitivity for Aisle 3 during shift transitions  when unrecorded movements are statistically most frequent in ecommerce environments with high SKU velocity.'
+  },
+  grocery:{bars:[78,74,85,71],score:77,tags:['Receiving friction','GRN discrepancy','Cold zone risk','Audit required'],tagClasses:['pill-warn','pill-warn','pill-gold','pill-warn'],
+    timeline:[
+      {t:'06:00',e:'Morning receiving dock active  4 inbound loads from 3 suppliers',ok:true},
+      {t:'07:30',e:'WVO detects tote count discrepancy at Dock 2  18 units missing from GRN vs physical',ok:false},
+      {t:'08:00',e:'DDD root cause: manual data entry error at receiving point  35% of drift originates here per sector data',ok:false},
+      {t:'08:15',e:'Discrepancy Intelligence Report generated  flagged to receiving manager for vendor confirmation',ok:true},
+      {t:'09:00',e:'Vendor confirms short delivery  credit note raised. WMS corrected. Zero downstream impact.',ok:true}
+    ],
+    summary:'Grocery logistics operations show elevated receiving-point friction risk  your WVO captured an 18-unit discrepancy at the inbound dock before the inventory entered the warehouse system. This is consistent with sector data showing 35% of UK grocery logistics drift originates at receiving. DDD prevented this from propagating into the WMS as ghost inventory  estimated downstream error cost avoided: £3,200.',
+    dna:'Capture this receiving-point friction pattern as a high-priority Spatial DNA anchor for Dock 2. Configure DDD with enhanced inbound validation protocols for multi-supplier receiving windows where short-delivery risk historically peaks in UK grocery logistics.'
+  },
+  darks:{bars:[95,91,88,93],score:92,tags:['Near real-time accuracy','DDD strong','C-WIN benchmarked','Spatial Equity peak'],tagClasses:['pill-green','pill-green','pill-green','pill-gold'],
+    timeline:[
+      {t:'10:00',e:'Dark store WVO baseline: 1,240 SKU locations mapped across 6 compact aisle zones',ok:true},
+      {t:'12:30',e:'C-WIN benchmark alert: peer dark stores showing 18% accuracy drop during lunch surge  proactive alert',ok:true},
+      {t:'12:45',e:'DDD heightened monitoring activated for Zones 3–4  pre-emptive surge protocol triggered',ok:true},
+      {t:'13:20',e:'Lunch surge navigated  Zones 3–4 accuracy maintained at 94.8% vs 81.2% peer average',ok:true},
+      {t:'15:00',e:'C-WIN contribution: your surge performance data added to network benchmark dataset',ok:true}
+    ],
+    summary:'Your urban dark store is performing at the highest spatial accuracy tier (92%)  benefiting from C-WIN predictive alerts that pre-warned of lunch surge accuracy risk based on peer dark store performance. This is the C-WIN network effect in action: intelligence from high-efficiency Midlands fulfilment centres preventing accuracy drops before they occur in your location. Estimated customer satisfaction uplift: 4.2% vs unprotected peers.',
+    dna:'Your dark store surge performance data contributes to the C-WIN network  helping other operators predict and prevent the same accuracy drops. Spatial DNA patterns: 1,240 SKU locations fingerprinted. Next step: expand WVO coverage to last-mile sortation zone for full facility accuracy.'
+  },
+  mfg:{bars:[83,79,88,76],score:82,tags:['Pallet tracking','Slow-move risk','Aisle congestion','DDD active'],tagClasses:['pill-gold','pill-warn','pill-warn','pill-gold'],
+    timeline:[
+      {t:'07:00',e:'Shift start  WVO maps 680 pallet locations across bulk-floor and narrow-aisle zones',ok:true},
+      {t:'09:00',e:'DDD detects aisle congestion risk in Row F  forklift movement patterns suggest blocked access',ok:false},
+      {t:'09:30',e:'Visual confirms: 3 pallets blocking Aisle F emergency route  HSE compliance risk flagged',ok:false},
+      {t:'09:35',e:'Auto-alert to floor manager  pallets relocated within 8 minutes. HSE risk resolved.',ok:true},
+      {t:'14:00',e:'Passive audit complete  82% spatial accuracy. Slow-move inventory identified in Rows H–J.',ok:true}
+    ],
+    summary:'Your manufacturing distribution centre is showing typical bulk-floor operational patterns with elevated aisle congestion risk. DDD proactively detected 3 pallets blocking an emergency route before a manual walk-around  a critical HSE compliance catch. Estimated risk mitigation value: £8,500 (average HSE improvement notice cost for blocked emergency routes in UK manufacturing). Slow-move inventory in Rows H–J represents an estimated £14,200 in underutilised floor space value.',
+    dna:'Capture this aisle congestion detection as a high-value Spatial DNA pattern. Configure DDD with HSE compliance monitoring mode for Row F emergency routes  where forklift traffic patterns historically create the highest blockage risk during shift transitions in manufacturing DC environments.'
+  }
+};
+
+function buildSpatialTimeline(events) {
+  const el = document.getElementById('demoTimeline');
+  el.innerHTML = '';
+  events.forEach((ev, i) => {
+    const isLast = i === events.length - 1;
+    el.innerHTML += `<div style="position:relative;padding-bottom:${isLast?'0':'10px'};padding-left:10px;">
+      <div style="position:absolute;left:-9px;top:4px;width:12px;height:12px;border-radius:50%;background:${ev.ok?'var(--success)':'var(--warning)'};border:2px solid ${ev.ok?'rgba(34,197,94,0.2)':'rgba(245,158,11,0.2)'};flex-shrink:0"></div>
+      ${!isLast?'<div style="position:absolute;left:-4px;top:16px;bottom:0;width:2px;background:var(--border)"></div>':''}
+      <div style="font-family:var(--font-mono);font-size:.57rem;color:var(--text-muted);margin-bottom:1px">${ev.t}</div>
+      <div style="font-size:.79rem;color:${ev.ok?'var(--text-secondary)':'var(--warning)'};font-weight:${ev.ok?'400':'500'}">${ev.e}</div>
+    </div>`;
+  });
+}
+
+function buildSpatialTags(tags, classes) {
+  const el = document.getElementById('demoTags');
+  el.innerHTML = tags.map((t,i) => `<span class="pill ${classes[i]||'pill-gold'}" style="font-size:.7rem">${t}</span>`).join('');
+}
+
+function runSpatialDemo() {
+  const type = document.getElementById('warehouseType').value;
+  const storage = document.getElementById('storageType').value;
+  const d = spatialData[type] || spatialData.threedpl;
+  const score = d.score + Math.floor(Math.random()*8-4);
+  const el = document.getElementById('demoOutput');
+  el.style.display = 'block';
+  document.getElementById('demoScore').textContent = score + '%';
+  const status = document.getElementById('demoStatus');
+  if(score >= 88){status.textContent='EXCELLENT';status.style.background='rgba(34,197,94,0.15)';status.style.color='var(--success)';status.style.border='1px solid var(--success-border)';}
+  else if(score >= 75){status.textContent='STRONG';status.style.background='var(--yellow-dim)';status.style.color='var(--yellow)';status.style.border='1px solid var(--yellow-border)';}
+  else if(score >= 60){status.textContent='MODERATE';status.style.background='var(--warning-bg)';status.style.color='var(--warning)';status.style.border='1px solid var(--warning-border)';}
+  else{status.textContent='CRITICAL';status.style.background='var(--danger-bg)';status.style.color='var(--danger)';status.style.border='1px solid var(--danger-border)';}
+  ['bar1','bar2','bar3','bar4'].forEach((id,i) => {
+    setTimeout(()=>{
+      const v = Math.min(99,Math.max(10,d.bars[i]+Math.floor(Math.random()*10-5)));
+      document.getElementById(id).style.width = v+'%';
+      document.getElementById('bv'+(i+1)).textContent = v+'%';
+    }, i*150);
+  });
+  buildSpatialTags(d.tags, d.tagClasses);
+  buildSpatialTimeline(d.timeline);
+  document.getElementById('demoSummary').textContent = d.summary;
+  document.getElementById('demoPreventText').textContent = d.dna;
+  document.getElementById('demoPreventBlock').style.display = 'block';
+  showToast('Spatial audit complete  DDD diagnostic report generated');
+}
+
+// ══════ CHAT KB ══════
+const chatKB = {
+  'what':'InventoryVisionHub is an AI-powered SpatialOps intelligence platform for UK warehousing and 3PL operators. It converts camera footage from forklifts, CCTV, and mobile devices into structured inventory intelligence  detecting discrepancies, auditing space passively, and preserving institutional floor knowledge as Spatial DNA.',
+  'ddd':'Discrepancy Delta Diagnostics (DDD) is the core diagnostic engine. It automatically identifies the delta between your WMS records and the actual visual state of your warehouse floor  flagging misplaced stock, empty-but-assigned slots, and spatial drift in real-time, with root cause analysis rather than just recording a mismatch.',
+  'dna':'Spatial DNA is the institutional knowledge of your warehouse floor  audit logic, slotting strategies, risk zones, and peak-season patterns. InventoryVisionHub fingerprints this knowledge automatically, converting it into a permanent organisational asset so new hires reach proficiency within 14 days rather than the typical 45-day average.',
+  'cost':'Pricing is tiered: Starter (£100/month) for basic zone-occupancy tracking, Professional (£300/month) for full DDD and WMS/ERP integrations, Enterprise (£400/month) for the full Passive-to-Audit Pipeline with Material Handling Vision Units. During the prototype stage, early pilot partners use the platform free of charge.',
+  'free':'Yes  during the current prototype stage InventoryVisionHub is free for qualifying UK 3PLs and fulfilment centres. We\'re recruiting 8–12 Midlands-based sites for the Phase 1 validation pilot. No hardware commitment required to start.',
+  'dexory':'Dexory requires £500K–£1M+ in CAPEX and significant infrastructure changes  inaccessible for UK mid-market 3PLs. InventoryVisionHub is a software-first SaaS platform starting at £100/month, retrofitting onto your existing cameras. UK-trained AI models, DDD diagnostics, and Spatial DNA are features Dexory\'s hardware-first approach doesn\'t offer.',
+  'founder':'InventoryVisionHub is founded by Sai Charan, who holds an MBA in Data Analytics and has hands-on operational authority from his role as a Fulfillment Associate at Amazon UK  with direct ICQA experience. His AI Tote Counter prototype achieved 69% exact accuracy in live warehouse testing, forming the foundation of the DDD engine.',
+  'wms':'Your WMS manages records  what the system thinks is there. InventoryVisionHub verifies physical reality  what actually is there. WMS tools have zero perception layer. InventoryVisionHub sits above your WMS, providing a continuous visual truth-check that bridges the physical-digital gap without replacing your existing systems.',
+  'gdpr':'Yes  InventoryVisionHub is built UK GDPR compliant from day one. Operational imagery is processed with privacy-by-design principles, stored with AES-256 encryption, and never shared with third parties. C-WIN benchmarking uses only anonymised aggregated data  never raw facility imagery.',
+  'pilot':'Our Phase 1 pilot recruits 8–12 UK-based independent 3PLs and fulfilment centres for an 8-week trial. Criteria: UK-based, 5,000+ sq ft, any camera infrastructure. No cost, no commitment. Pilot metrics: audit speed increase, physical-digital alignment improvement, and shipping error reduction.',
+};
+
+function quickAsk(q, forceKey) {
+  addMsg(q,'user');
+  setTimeout(()=>{
+    let answer;
+    if(forceKey && chatKB[forceKey]) answer = chatKB[forceKey];
+    else {
+      const lower = q.toLowerCase();
+      const key = Object.keys(chatKB).find(k => lower.includes(k));
+      answer = key ? chatKB[key] : 'Good question. InventoryVisionHub converts warehouse camera data into SpatialOps intelligence  detecting discrepancies via DDD, preserving institutional knowledge as Spatial DNA, and bridging the physical-digital gap for UK mid-market 3PLs. Try the demo or check the FAQ for details.';
+    }
+    addMsg(answer,'bot');
+  }, 600);
+}
+
+function sendChat() {
+  const inp = document.getElementById('chatInput');
+  const msg = inp.value.trim();
+  if(!msg) return;
+  inp.value = '';
+  quickAsk(msg);
+}
+
+function addMsg(text, role) {
+  const div = document.createElement('div');
+  div.className = 'chat-msg '+role;
+  div.textContent = text;
+  const msgs = document.getElementById('chatMsgs');
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function toggleChat() { document.getElementById('chatPanel').classList.toggle('open'); }
+
+// ══════ CONTACT FORM ══════
+function handleContactSubmit(e) {
+  e.preventDefault();
+  const statusEl = document.getElementById('form-status');
+  statusEl.innerHTML = '✅ Thank you  your message has been received. Sai Charan will be in touch within 24 hours regarding the pilot programme.';
+  statusEl.style.cssText = 'color:var(--success);font-weight:600;padding:10px 14px;background:var(--success-bg);border-radius:8px;border:1px solid var(--success-border);margin-top:10px;font-size:.85rem';
+  e.target.reset();
+  showToast('Message sent  we\'ll be in touch within 24 hours');
+}
+
+// ══════ TOAST ══════
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.getElementById('toastStack').appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+// ══════ MOBILE ══════
+function toggleMobDrawer() {
+  const drawer = document.getElementById('mobDrawer');
+  const btn = document.getElementById('hamburgerBtn');
+  drawer.classList.toggle('open');
+  btn.classList.toggle('open');
+}
+function closeMobDrawer() {
+  document.getElementById('mobDrawer').classList.remove('open');
+  document.getElementById('hamburgerBtn').classList.remove('open');
+}
+
+// ══════ INIT ══════
+window.addEventListener('load', () => {
+  setTimeout(() => showToast('InventoryVisionHub · SpatialOps Intelligence · UK Prototype 2026'), 1000);
+});
+</script>
+</body>
+</html>
